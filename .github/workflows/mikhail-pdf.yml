@@ -1,0 +1,77 @@
+name: XeLaTeX article in mikhail
+
+on:
+  push:
+    branches: [mikhail]
+    paths:
+      - 'paper/mikhail/**'
+      - '.github/workflows/mikhail-pdf.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mikhail-article-pdf
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install XeLaTeX, Russian patterns and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-cyrillic texlive-latex-extra fonts-liberation fonts-lmodern lmodern poppler-utils
+      - name: Compile, resolve references and verify text
+        working-directory: paper/mikhail
+        run: |
+          mkdir -p "$RUNNER_TEMP/article"
+          for pass in 1 2 3; do
+            xelatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -output-directory="$RUNNER_TEMP/article" main.tex > "$RUNNER_TEMP/latex-console.log" || { tail -n 60 "$RUNNER_TEMP/latex-console.log"; exit 1; }
+          done
+          if grep -E 'undefined references|Citation .+ undefined|Reference .+ undefined|Missing character:' "$RUNNER_TEMP/article/main.log"; then exit 1; fi
+          cp "$RUNNER_TEMP/article/main.pdf" "$RUNNER_TEMP/tensor-sliding-mikhail.pdf"
+          pdfinfo "$RUNNER_TEMP/tensor-sliding-mikhail.pdf"
+          pdftotext -layout "$RUNNER_TEMP/tensor-sliding-mikhail.pdf" "$RUNNER_TEMP/text.txt"
+          python - <<'PY'
+          from pathlib import Path
+          import os
+          text = " ".join((Path(os.environ["RUNNER_TEMP"]) / "text.txt").read_text().split())
+          for title in ("Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана"):
+              if title not in text:
+                  raise SystemExit(f"Missing section: {title}")
+          PY
+      - name: Save verified PDF
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: article-pdf
+          path: ${{ runner.temp }}/tensor-sliding-mikhail.pdf
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/mikhail'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: article-pdf
+          path: ${{ runner.temp }}/article-pdf
+      - name: Commit only the verified PDF to the source branch
+        run: |
+          cp "$RUNNER_TEMP/article-pdf/tensor-sliding-mikhail.pdf" tensor-sliding-mikhail.pdf
+          git add -- tensor-sliding-mikhail.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Пересобрать статью Михаила XeLaTeX"
+          git push origin HEAD:refs/heads/mikhail
