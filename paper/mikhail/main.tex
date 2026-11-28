@@ -33,7 +33,16 @@
   Михаил Ходырев, Б05-504\\
   {\small Научный руководитель Е.\,Р.~Обжерин}
 \end{center}
+\noindent
+Для гладкой выпуклой суммы $f+g$ рассмотрим два способа вложить один метод
+в другой. При известных константах гладкости один выбор порядка даёт
+редкие обновления $\nabla g$, другой --- редкие построения модели $f$.
+Утверждение~\ref{thm:full-pair} объединяет их в алгоритм для всех
+соотношений констант при $p=2$. Раздел~\ref{sec:local} отдельно оценивает
+число произведений на сохранённый гессиан при приближённом решении.
 \input{sections/01-reverse-sliding}
+\input{sections/02-inexact-step}
+\input{sections/03-oracle-separation}
 
 \begin{thebibliography}{9}
 \bibitem{kg} D.~Kovalev, A.~Gasnikov.
@@ -48,5 +57,9 @@
 \bibitem{kgd} D.~Kamzolov, A.~Gasnikov, P.~Dvurechensky.
   On the Optimal Combination of Tensor Optimization Methods, 2020.
   \href{https://arxiv.org/abs/2002.01004}{arXiv:2002.01004}, §§\,4–5.
+\bibitem{bt} A.~Beck, M.~Teboulle.
+  A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems.
+  \textit{SIAM Journal on Imaging Sciences}, 2(1), 183--202, 2009.
+  \href{https://doi.org/10.1137/080716542}{DOI 10.1137/080716542}.
 \end{thebibliography}
 \end{document}
