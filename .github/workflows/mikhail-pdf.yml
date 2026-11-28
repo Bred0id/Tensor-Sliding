@@ -25,7 +25,7 @@ jobs:
       - name: Install XeLaTeX, Russian patterns and fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-cyrillic texlive-latex-extra fonts-liberation fonts-lmodern lmodern poppler-utils
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-cyrillic texlive-fonts-recommended texlive-latex-extra fonts-liberation fonts-lmodern lmodern poppler-utils
       - name: Compile, resolve references and verify text
         working-directory: paper/mikhail
         run: |
