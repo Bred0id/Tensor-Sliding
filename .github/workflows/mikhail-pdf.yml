@@ -36,6 +36,7 @@ jobs:
           if grep -E 'undefined references|Citation .+ undefined|Reference .+ undefined|Missing character:' "$RUNNER_TEMP/article/main.log"; then exit 1; fi
           cp "$RUNNER_TEMP/article/main.pdf" "$RUNNER_TEMP/tensor-sliding-mikhail.pdf"
           pdfinfo "$RUNNER_TEMP/tensor-sliding-mikhail.pdf"
+          grep -F 'Overfull ' "$RUNNER_TEMP/article/main.log" || true
           pdftotext -layout "$RUNNER_TEMP/tensor-sliding-mikhail.pdf" "$RUNNER_TEMP/text.txt"
           python - <<'PY'
           from pathlib import Path
