@@ -41,7 +41,7 @@ jobs:
           from pathlib import Path
           import os
           text = " ".join((Path(os.environ["RUNNER_TEMP"]) / "text.txt").read_text().split())
-          for title in ("Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана"):
+          for title in ("Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана", "равномерные по кривизне", "Две ньютоновские операции"):
               if title not in text:
                   raise SystemExit(f"Missing section: {title}")
           PY
