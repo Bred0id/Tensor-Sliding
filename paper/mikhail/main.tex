@@ -1,0 +1,52 @@
+% !TeX program = xelatex
+% Из каталога paper/mikhail: latexmk -xelatex main.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=24mm,top=21mm,bottom=22mm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\IfFontExistsTF{Libertinus Serif}
+  {\setmainfont{Libertinus Serif}}
+  {\setmainfont{Liberation Serif}}
+\usepackage{amsmath,amsthm}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,
+  urlcolor=blue,pdftitle={Тензорный слайдинг с редкими обновлениями градиента}]{hyperref}
+
+\newtheorem{theorem}{Утверждение}[section]
+\newtheorem{lemma}[theorem]{Лемма}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\emergencystretch=1.5em
+\raggedbottom
+
+\begin{document}
+\begin{center}
+  {\small Математический практикум ФПМИ МФТИ}\\[5pt]
+  {\LARGE\bfseries Тензорный слайдинг с редкими\\[2pt] обновлениями градиента}\\[6pt]
+  Михаил Ходырев, Б05-504\\
+  {\small Научный руководитель Е.\,Р.~Обжерин}
+\end{center}
+\input{sections/01-reverse-sliding}
+
+\begin{thebibliography}{9}
+\bibitem{kg} D.~Kovalev, A.~Gasnikov.
+  The First Optimal Acceleration of High-Order Methods in Smooth Convex Optimization.
+  \textit{NeurIPS}, 2022.
+  \href{https://arxiv.org/pdf/2205.09647}{Версия с алгоритмами 3–4 и приложениями B–E}.
+\bibitem{ms} R.\,D.\,C.~Monteiro, B.\,F.~Svaiter.
+  An Accelerated Hybrid Proximal Extragradient Method for Convex Optimization
+  and Its Implications to Second-Order Methods.
+  \textit{SIAM Journal on Optimization}, 2013.
+  \href{https://doi.org/10.1137/110833786}{DOI 10.1137/110833786}.
+\bibitem{kgd} D.~Kamzolov, A.~Gasnikov, P.~Dvurechensky.
+  On the Optimal Combination of Tensor Optimization Methods, 2020.
+  \href{https://arxiv.org/abs/2002.01004}{arXiv:2002.01004}, §§\,4–5.
+\end{thebibliography}
+\end{document}
