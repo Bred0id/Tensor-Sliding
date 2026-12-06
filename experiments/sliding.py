@@ -87,16 +87,16 @@ class Oracles:
     """Счётчики на границе чёрных ящиков. Ключ кеша — сама точка без округления."""
 
     def __init__(self, expensive, cheap):
-        self.counts = Counts()
+        self.counts = counts = Counts()
 
         @cache
         def full_f(point):
-            self.counts.n2 += 1
+            counts.n2 += 1
             return expensive(point)  # значение, градиент, гессиан
 
         @cache
         def first_g(point):
-            self.counts.n1 += 1
+            counts.n1 += 1
             return cheap(point)      # значение, градиент
 
         self.f = full_f
@@ -110,6 +110,7 @@ class Problem:
     Lg: D
     radius: D
     epsilon: D
+    early_checks: bool = False
 
 
 @dataclass(frozen=True)
@@ -159,7 +160,7 @@ def shifted_step(fun, x, d, H, nu, ell, tau):
     while 2**blocks < 8 + 65536 * ell * L:
         blocks += 1
     w = ZERO
-    for _ in range(blocks):
+    for block in range(1, blocks + 1):
         y = w
         theta = ONE
         for _ in range(iterations):
@@ -167,7 +168,9 @@ def shifted_step(fun, x, d, H, nu, ell, tau):
             next_theta = (1 + (1 + 4 * theta * theta).sqrt()) / 2
             y = next_w + (next_w - w) * ((theta - 1) / next_theta)
             w, theta = next_w, next_theta
-        # Проверка после блока. При неуспехе следующий блок стартует из w.
+        if block < blocks and not fun.problem.early_checks:
+            continue
+        # При неуспехе следующий блок стартует из w.
         s = proximal(w)
         residual = d + shifted.apply(s) + oracle.g(x + s)[1]
         if residual.norm() <= s.norm() / (4096 * ell):
@@ -227,7 +230,7 @@ def accelerated_stage(fun, start, xi, steps, observe=None):
     for i in range(1, steps + 1):
         weight = xi * i**2 * D(i).sqrt()
         next_S = S + weight
-        centre = (u * S + v * weight) / next_S
+        centre = v + (u - v) * (S / next_S)
         u, grad, used = proximal_task(fun, centre, weight**2 / next_S, limit)
         limit -= used
         v = v - grad * weight
@@ -268,7 +271,7 @@ def reverse_prox(fun, lam, initial_grad):
                 m = max(1, stage_length(14 * problem.M * lam * r))
                 w, grad = accelerated_stage(fun, w, xi, m)
                 # Уже известный истинный градиент h, без вызова g внутри.
-                if accepted(w, grad):
+                if problem.early_checks and accepted(w, grad):
                     return w
                 if r / 2 <= target:
                     y = w + newton(w, grad)
@@ -292,7 +295,7 @@ def reverse(problem, start, observe):
     v = y = start
     for k in range(1, K + 1):
         a = (lam + (lam**2 + 4 * lam * A).sqrt()) / 2
-        z = (y * A + v * a) / (A + a)
+        z = v + (y - v) * (A / (A + a))
         fun = StageFunction(problem, z, 1 / lam, oracle.g(z)[1])
         initial_grad = fun.gradient(z)
         if initial_grad == ZERO:
