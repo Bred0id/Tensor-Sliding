@@ -1,0 +1,83 @@
+name: Доклад Михаила в Beamer
+
+on:
+  push:
+    branches: [mikhail]
+    paths:
+      - 'talk/mikhail/**'
+      - '.github/workflows/mikhail-talk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mikhail-talk-pdf
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pdfLaTeX, Cyrillic fonts and Poppler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-lang-cyrillic texlive-fonts-recommended cm-super poppler-utils
+      - name: Compile slides and speaker text
+        working-directory: talk/mikhail
+        run: |
+          mkdir -p "$RUNNER_TEMP/typeset" "$RUNNER_TEMP/talk"
+          for source in main speech; do
+            for pass in 1 2 3; do
+              pdflatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -output-directory="$RUNNER_TEMP/typeset" "$source.tex" > "$RUNNER_TEMP/typeset/$source-console.log" || { tail -n 60 "$RUNNER_TEMP/typeset/$source-console.log"; exit 1; }
+            done
+            if grep -E 'Missing character:|undefined references|Citation .+ undefined|Reference .+ undefined' "$RUNNER_TEMP/typeset/$source.log"; then exit 1; fi
+            grep -F 'Overfull ' "$RUNNER_TEMP/typeset/$source.log" || true
+            pdftotext -layout "$RUNNER_TEMP/typeset/$source.pdf" "$RUNNER_TEMP/typeset/$source.txt"
+          done
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "typeset"
+          pages = (root / "main.txt").read_text().split("\f")
+          slides = [" ".join(p.split()) for p in pages if p.strip()]
+          speech = " ".join((root / "speech.txt").read_text().split())
+          numbers = re.findall(r"СЛАЙД\s+(\d+)", speech)
+          if numbers != list(map(str, range(1, len(slides) + 1))):
+              raise SystemExit("Нумерация слайдов и сценария разошлась")
+          if not slides or "Михаил Ходырев" not in slides[0] or "Когда добавку можно убрать" not in slides[-1]:
+              raise SystemExit("Проверить титул и заключение")
+          PY
+          cp "$RUNNER_TEMP/typeset/main.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-talk.pdf"
+          cp "$RUNNER_TEMP/typeset/speech.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-speech.pdf"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b488f43607fa02
+        with:
+          name: mikhail-talk
+          path: ${{ runner.temp }}/talk/*.pdf
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: mikhail-talk
+          path: ${{ runner.temp }}/talk
+      - name: Commit both PDFs to mikhail
+        run: |
+          cp "$RUNNER_TEMP/talk/tensor-sliding-mikhail-talk.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-speech.pdf" .
+          git add -- tensor-sliding-mikhail-talk.pdf tensor-sliding-mikhail-speech.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Пересобрать слайды и текст выступления Михаила"
+          git push origin HEAD:refs/heads/mikhail

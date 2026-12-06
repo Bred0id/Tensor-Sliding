@@ -4,6 +4,8 @@
 
 [Читать текущую статью Михаила (PDF)](https://github.com/Bred0id/Tensor-Sliding/blob/mikhail/tensor-sliding-mikhail.pdf) · [Рабочие заметки](https://github.com/Bred0id/Tensor-Sliding/blob/mikhail/notes/mikhail.md)
 
+[Слайды доклада](tensor-sliding-mikhail-talk.pdf) и [текст выступления на 15 минут](tensor-sliding-mikhail-speech.pdf). В тексте указаны номер слайда, время переключения и формула или строка таблицы, на которую стоит обратить внимание. [Исходники Beamer и текста](talk/mikhail)
+
 ## Задача
 
 Рассматриваем выпуклую задачу
@@ -65,3 +67,5 @@ python3 -B experiments/local.py
 (cd paper/mikhail && latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex) &&
   cp paper/mikhail/build/main.pdf tensor-sliding-mikhail.pdf
 ```
+
+Шаблон доклада использует pdfLaTeX. Слайды и сценарий можно собрать из корня командой `cd talk/mikhail && latexmk -pdf -outdir=build main.tex speech.tex`. При изменениях в этом каталоге GitHub Actions также обновляет оба PDF в корне ветки.
