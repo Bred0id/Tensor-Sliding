@@ -5,6 +5,8 @@ on:
     branches: [mikhail]
     paths:
       - 'paper/mikhail/**'
+      - 'experiments/**'
+      - 'notes/mikhail.md'
       - '.github/workflows/mikhail-pdf.yml'
 
 permissions:
@@ -22,6 +24,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Reproduce both oracle counts, residuals and the article table
+        run: |
+          python3 -B experiments/run.py --check
+          python3 -B experiments/local.py
       - name: Install XeLaTeX, Russian patterns and fonts
         run: |
           sudo apt-get update -qq
@@ -42,7 +48,7 @@ jobs:
           from pathlib import Path
           import os
           text = " ".join((Path(os.environ["RUNNER_TEMP"]) / "text.txt").read_text().split())
-          for title in ("Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана", "равномерные по кривизне", "Две ньютоновские операции"):
+          for title in ("Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана", "равномерные по кривизне", "Две ньютоновские операции", "Аффинные ограничения и квадратичная добавка", "Псевдокод и сквозная численная проверка", "Чувствительность к внутренней точности"):
               if title not in text:
                   raise SystemExit(f"Missing section: {title}")
           PY

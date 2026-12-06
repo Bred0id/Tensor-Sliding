@@ -1,6 +1,7 @@
 """Воспроизвести девять проб одной кубической модели из notes/mikhail.md."""
 
 from decimal import Decimal as D, localcontext
+from pathlib import Path
 
 from sliding import ONE, ZERO, Oracles, Problem, StageFunction, Symmetric, Vec, shifted_step
 
@@ -44,18 +45,23 @@ def first_accepted_shift(B, h):
 
 
 def main():
-    expected = ((1, 43, 62), (1, 37, 57), (1, 37, 57))
+    notes = Path(__file__).resolve().parents[1] / 'notes/mikhail.md'
+    table = set(notes.read_text(encoding='utf-8').splitlines())
     print('B       h     сдвиги  проверка   отношение')
     with localcontext() as ctx:
         ctx.prec = 64
-        for B, row in zip(map(D, ('0', '1e6', '1e10')), expected):
-            for h, count in zip(map(D, ('0.01', '1', '4')), row):
+        for B, label in ((D(0), '0'), (D('1e6'), '10^6'), (D('1e10'), '10^{10}')):
+            counts = []
+            for h in map(D, ('0.01', '1', '4')):
                 steps, kind, ratio = first_accepted_shift(B, h)
-                assert steps == count, (B, h, steps, count)
+                counts.append(str(steps))
                 assert (kind == 'истинная') == (h == D('0.01'))
                 threshold = D('0.063') if kind == 'истинная' else D('0.248')
                 assert ratio < threshold, (kind, ratio)
                 print(f'{B:6g}  {h:4g}  {steps:6}  {kind:10}  {ratio:.6f}')
+            row = ' | '.join([f'${label}$', *counts])
+            if f'| {row} |' not in table:
+                raise AssertionError(f'В таблице рабочих заметок отсутствует строка {row}')
 
 
 if __name__ == '__main__':
