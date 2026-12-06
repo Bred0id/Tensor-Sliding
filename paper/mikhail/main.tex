@@ -9,7 +9,7 @@
 \IfFontExistsTF{Libertinus Serif}
   {\setmainfont{Libertinus Serif}}
   {\setmainfont{Liberation Serif}}
-\usepackage{amsmath,amsthm}
+\usepackage{amsmath,amsthm,booktabs}
 \usepackage{unicode-math}
 \setmathfont{Latin Modern Math}
 \usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,
@@ -17,6 +17,7 @@
 
 \newtheorem{theorem}{Утверждение}[section]
 \newtheorem{lemma}[theorem]{Лемма}
+\newtheorem{corollary}[theorem]{Следствие}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\norm}[1]{\lVert #1\rVert}
 \newcommand{\inner}[2]{\langle #1,#2\rangle}
@@ -48,7 +49,9 @@ $\widetilde O(1+\sqrt{L_gR^2/\varepsilon})$ градиентов $g$.
 Основное усиление --- утверждение~\ref{thm:uniform}: при решениях линейных
 систем с известной матрицей обе границы зависят только от $L_2,L_g,R,\varepsilon$,
 включая логарифмы. В~\eqref{eq:own-parameters} каждый счётчик зависит лишь от своего масштаба.
-Число линейных систем также оценено.
+Число линейных систем также оценено. Следствие~\ref{cor:affine} охватывает
+явно заданные аффинные ограничения и квадратичную добавку.
+Псевдокод и измерения обоих счётчиков приведены в разделе~\ref{sec:experiment}.
 \setcounter{tocdepth}{1}
 \tableofcontents
 \input{sections/01-reverse-sliding}
@@ -57,6 +60,7 @@ $\widetilde O(1+\sqrt{L_gR^2/\varepsilon})$ градиентов $g$.
 \input{sections/04-localization}
 \input{sections/05-sources}
 \input{sections/06-uniform-oracles}
+\input{sections/07-experiment}
 
 \begin{thebibliography}{9}
 \bibitem{kg} D.~Kovalev, A.~Gasnikov.

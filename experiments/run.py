@@ -23,6 +23,31 @@ def gap(M, x):
     return M * (abs(x.x)**3 + abs(x.y)**3) / 6 + (x.x + x.y)**2 / 4
 
 
+def audit_point(M, x, centre, step, frozen):
+    """Независимая проверка принятой точки напрямую из формул тестовой семьи."""
+    with localcontext() as ctx:
+        ctx.prec += 40
+        displacement = x - centre
+        length = displacement.norm()
+        cubic = Vec(x.x * abs(x.x), x.y * abs(x.y)) * (M / 2)
+
+        def relative_residual(linearization):
+            common = (linearization.x + linearization.y) / 2
+            gradient = cubic + Vec(common, common)
+            residual = (gradient * step + displacement).norm()
+            if length == 0:
+                if residual != 0:
+                    raise AssertionError("Ненулевая невязка при нулевом шаге")
+                return D(0)
+            return residual / length
+
+        hpe = relative_residual(x)
+        outer = relative_residual(centre) if frozen else None
+        if hpe > D("0.5") or (frozen and outer > D("0.25")):
+            raise AssertionError("Проверка внешнего сертификата не прошла")
+        return gap(M, x), hpe, outer
+
+
 def make_oracles(M):
     def expensive(x):
         u = x.x + x.y
@@ -46,9 +71,9 @@ def run_case(scale, method, early_checks):
     history = []
     first_hit = False
 
-    def observe(k, x):
+    def observe(k, x, centre, step):
         nonlocal first_hit
-        delta = gap(M, x)
+        delta, hpe, outer = audit_point(M, x, centre, step, algorithm == reverse)
         counters = asdict(oracle.counts)
         hit = delta <= EPSILON and not first_hit
         first_hit |= hit
@@ -60,7 +85,9 @@ def run_case(scale, method, early_checks):
             raise AssertionError("Более двух новых градиентов g на внешнем шаге")
         history.append(dict(P=scale, method=method, branch=algorithm.__name__,
                             schedule="early" if early_checks else "fixed", digits=getcontext().prec, k=k,
-                            gap=f"{delta:.12E}", first=int(hit), final=0, n2k=n2k, **counters))
+                            gap=f"{delta:.12E}", hpe_ratio=f"{hpe:.12E}",
+                            frozen_ratio=f"{outer:.12E}" if outer is not None else "",
+                            first=int(hit), final=0, n2k=n2k, **counters))
 
     solution = algorithm(problem, START, observe)
     last = history[-1]
@@ -103,7 +130,7 @@ def summary(rows):
     for row in rows:
         if row["first"] or row["final"]:
             phase = "first" if row["first"] else "final"
-            print(f'{row["P"]:3} {row["method"]:8} {row["branch"]:7} {phase:5} '
+            print(f'{row["P"]:3} {row["method"]:8} {row["branch"]:7} {row["schedule"]:5} {phase:5} '
                   f'{row["k"]:2} {D(row["gap"]):.4E} {row["n2"]:5} {row["n1"]:7} {row["systems"]:7}')
 
 
@@ -154,7 +181,7 @@ def main():
         rows = all_runs(args.scales, args.early_checks)
         if args.check or args.write:
             rows.extend(all_runs([30], True))  # Контроль досрочных сертификатов.
-    print("  P method   branch  phase  k        gap    N2      N1   S_lin")
+    print("  P method   branch  mode  phase  k        gap    N2      N1   S_lin")
     summary(rows)
     result = HERE / "results.csv"
     content = serialize(rows)

@@ -236,7 +236,7 @@ def accelerated_stage(fun, start, xi, steps, observe=None):
         v = v - grad * weight
         S = next_S
         if observe is not None:
-            observe(i, u)
+            observe(i, u, centre, weight**2 / next_S)
     return u, grad
 
 
@@ -299,13 +299,13 @@ def reverse(problem, start, observe):
         fun = StageFunction(problem, z, 1 / lam, oracle.g(z)[1])
         initial_grad = fun.gradient(z)
         if initial_grad == ZERO:
-            observe(k, z)
+            observe(k, z, z, lam)
             return z
         y = reverse_prox(fun, lam, initial_grad)
         grad = oracle.f(y)[1] + oracle.g(y)[1]
         v = v - grad * a
         A += a
-        observe(k, y)
+        observe(k, y, z, lam)
     return y
 
 
