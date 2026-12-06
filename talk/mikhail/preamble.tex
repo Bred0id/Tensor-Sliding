@@ -1,0 +1,60 @@
+\documentclass[10pt,aspectratio=43]{beamer}
+
+% ============================================================
+% CNU Beamer style for a technical math talk
+% Compile: pdflatex; auxiliary files go to build/
+% ============================================================
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian,english]{babel}
+
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{ragged2e}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\usepackage{CNU_pdflatex}
+
+% Presentation-specific accents retained for project status labels.
+\definecolor{CUBGreen}{HTML}{176B52}
+\definecolor{CUBRed}{HTML}{B42318}
+\definecolor{CUBOrange}{HTML}{A86200}
+\setbeamercolor{alerted text}{fg=CUBRed}
+\setbeamercolor{bibliography item}{fg=CNU}
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=CNU}
+\setbeamercolor{bibliography entry location}{fg=black!65}
+\setbeamercolor{bibliography entry note}{fg=black!65}
+\setbeamercolor{block body example}{fg=black,bg=CNUSoftGray}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+
+% ---- notation ----
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\tO}{\widetilde{\mathcal{O}}}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\D}{\mathrm{D}}
+\newcommand{\Lip}{\mathrm{Lip}}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\ok}{\textcolor{CUBGreen}{\bfseries done}}
+\newcommand{\work}{\textcolor{CUBOrange}{\bfseries in progress}}
+\newcommand{\open}{\textcolor{CUBRed}{\bfseries open}}
+
+\newenvironment{statement}[1]{\begin{block}{#1}\justifying}{\end{block}}
+\newenvironment{tinyblock}[1]{\begin{exampleblock}{#1}\justifying}{\end{exampleblock}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newif\ifshowbackup
+\showbackupfalse

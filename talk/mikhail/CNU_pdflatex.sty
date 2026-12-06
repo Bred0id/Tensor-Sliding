@@ -1,0 +1,79 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{CNU_pdflatex}[2026/08/31 CNU-inspired Beamer style for pdfLaTeX]
+
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+
+\mode<presentation>
+
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+
+% Palette and treatments follow the supplied MIPT conference reference.
+\definecolor{CNU}{RGB}{53,57,180}
+\definecolor{CNUBottom}{RGB}{63,67,205}
+\definecolor{CNUSoftGray}{RGB}{245,245,245}
+\definecolor{CNUBullet}{RGB}{70,75,210}
+
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=CNUBullet}
+\setbeamercolor{block title}{fg=white,bg=CNU}
+\setbeamercolor{block body}{fg=black,bg=CNUSoftGray}
+\setbeamercolor{block title alerted}{fg=white,bg=CNUBottom}
+\setbeamercolor{block body alerted}{fg=black,bg=CNUSoftGray}
+\setbeamercolor{block title example}{fg=white,bg=black!75}
+\setbeamercolor{block body example}{fg=black,bg=CNUSoftGray}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{block body}{size=\small}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+
+\setbeamertemplate{frametitle}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \shade[left color=CNU,right color=black]
+      (current page.north west)
+      rectangle
+      ([yshift=-1.00cm]current page.north east);
+    \node[
+      anchor=west,
+      text=white,
+      align=left,
+      text width=0.90\paperwidth,
+      font=\fontsize{17}{19}\selectfont
+    ] at ([xshift=0.45cm,yshift=-0.50cm]current page.north west)
+      {\insertframetitle};
+  \end{tikzpicture}%
+  \vspace{0.74cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \shade[left color=black,right color=CNUBottom]
+      ([yshift=0.55cm]current page.south west)
+      rectangle
+      (current page.south east);
+    \node[anchor=west,text=white,align=left,text width=0.22\paperwidth,
+      font=\fontsize{7}{8}\selectfont]
+      at ([xshift=0.30cm,yshift=0.28cm]current page.south west)
+      {\insertshortauthor};
+    \node[anchor=west,text=white,align=center,text width=0.38\paperwidth,
+      font=\fontsize{7}{8}\selectfont]
+      at ([xshift=0.23\paperwidth,yshift=0.28cm]current page.south west)
+      {\insertshorttitle};
+    \node[anchor=west,text=white,align=center,text width=0.16\paperwidth,
+      font=\fontsize{7}{8}\selectfont]
+      at ([xshift=0.65\paperwidth,yshift=0.28cm]current page.south west)
+      {\insertshortinstitute};
+    \node[anchor=east,text=white,font=\fontsize{8}{9}\selectfont]
+      at ([xshift=-0.35cm,yshift=0.28cm]current page.south east)
+      {\insertframenumber/\inserttotalframenumber};
+  \end{tikzpicture}%
+}
+
+\setbeamertemplate{itemize item}{%
+  \tikz\shade[ball color=CNUBullet] (0,0) circle (0.08cm);}
+\setbeamertemplate{itemize subitem}{%
+  \tikz\shade[ball color=CNUBullet] (0,0) circle (0.055cm);}
+
+\mode<all>
