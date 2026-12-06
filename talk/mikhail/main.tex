@@ -106,11 +106,26 @@ $M=L_{2,f}$ ограничивает изменение гессиана $f$, а
   h_k(u)= f(u)+\ip{b_k}{u-z_k}+\frac{\norm{u-z_k}^2}{2\lambda}.
 \]
 \end{statement}
-Внутри меняются точки обращения к $f$. В точке $y_k$ берём свежий
-градиент $g$ для обновления внешнего метода.
+\begin{columns}[c,onlytextwidth]
+\column{0.38\textwidth}
+\centering
+\begin{tikzpicture}[x=1.45cm,y=0.70cm,>=Stealth,font=\scriptsize]
+  \draw[->,black!65] (0,0)--(2.64,0) node[right] {$u$};
+  \draw[->,black!65] (0,0)--(0,2.85);
+  \draw[CNU,very thick,domain=0.08:2.22,samples=36] plot (\x,{0.5*\x*\x});
+  \draw[black!70,dashed,thick] (0.5,0)--(2.40,1.90);
+  \draw[black!45,densely dotted] (1,0)--(1,0.5);
+  \fill[CNU] (1,0.5) circle (1.6pt);
+  \node[below] at (1,0) {$z_k$};
+  \node[text=CNU,above] at (2.18,2.36) {$g$};
+\end{tikzpicture}
+\column{0.59\textwidth}
+Штриховая прямая сохраняет наклон $g$ в центре $z_k$.
+Свежий наклон нужен в принятой точке $y_k$ для внешнего обновления.
 \[
- \text{За \(K\) внешних шагов}\qquad N_1\le 2K .
+  N_1\le 2K\quad\text{за \(K\) внешних шагов}.
 \]
+\end{columns}
 \note{Вести слева направо. Линейная часть заменяет $g$ касательной с точностью до константы. Квадратичная часть удерживает шаг около центра. \artref{\S\,1.2}.}
 \end{frame}
 
