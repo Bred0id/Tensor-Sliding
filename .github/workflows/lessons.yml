@@ -1,4 +1,4 @@
-name: Учебный курс по тензорному слайдингу
+name: Лекции по методам выпуклой оптимизации
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends pandoc texlive-xetex texlive-latex-extra texlive-lang-cyrillic texlive-fonts-recommended lmodern fonts-liberation fonts-dejavu-core librsvg2-bin poppler-utils
-      - name: Compile the workbook and check the eight lessons
+      - name: Собрать книгу и проверить девять лекций
         run: |
           bash lessons/build.sh
           pdftotext -layout tensor-sliding-lessons.pdf "$RUNNER_TEMP/lessons.txt"
@@ -34,9 +34,12 @@ jobs:
           from pathlib import Path
           pages = (Path(os.environ['RUNNER_TEMP']) / 'lessons.txt').read_text().split('\f')
           text = ' '.join(' '.join(pages[1:]).split())
-          markers = re.findall(r'Урок\s+([1-8])\.\s+', text)
-          if markers != list('12345678') or text.count('Проверь себя') != 8:
-              raise SystemExit(f'Проверить главы и задания: {markers}')
+          markers = re.findall(r'Лекция\s+([1-9])\.\s+', text)
+          if markers != list('123456789'):
+              raise SystemExit(f'Главы в PDF: {markers}')
+          for heading in ['Упражнения с разбором', 'Применение в статье']:
+              if text.count(heading) != 9:
+                  raise SystemExit(f'Проверить заголовок «{heading}»: {text.count(heading)}')
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

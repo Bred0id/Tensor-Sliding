@@ -6,11 +6,14 @@ repo_dir=$(dirname "$lesson_dir")
 build_dir=$(mktemp -d)
 trap 'rm -rf -- "$build_dir"' EXIT
 mkdir -p "$build_dir/figures"
-rsvg-convert --format=pdf --output="$build_dir/figures/frozen-slope.pdf" "$lesson_dir/figures/frozen-slope.svg"
+for figure in "$lesson_dir"/figures/*.svg; do
+    name=$(basename "$figure" .svg)
+    rsvg-convert --format=pdf --output="$build_dir/figures/$name.pdf" "$figure"
+done
 
 cd "$build_dir"
 for source in "$lesson_dir"/[0-9][0-9]-*.md; do
-    sed 's@figures/frozen-slope\.svg@figures/frozen-slope.pdf@g' "$source" > "$(basename "$source")"
+    sed -E 's@(\]\(figures/[[:alnum:]_-]+)\.svg\)@\1.pdf)@g' "$source" > "$(basename "$source")"
 done
 pandoc --from=markdown+tex_math_dollars --to=latex --standalone \
     --template="$lesson_dir/book.tex" --wrap=none --output=course.tex [0-9][0-9]-*.md

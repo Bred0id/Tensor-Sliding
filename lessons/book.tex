@@ -13,12 +13,12 @@
 \floatplacement{figure}{H}
 \definecolor{ink}{HTML}{193D56}
 \definecolor{linkblue}{HTML}{125B83}
-\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=linkblue,pdfauthor={Михаил Ходырев, проект по тензорному слайдингу},pdftitle={Тензорный слайдинг. Восемь уроков по статье}}
+\hypersetup{colorlinks=true,linkcolor=ink,urlcolor=linkblue,pdfauthor={Михаил Ходырев, проект по тензорному слайдингу},pdftitle={Методы выпуклой оптимизации. От градиентного спуска до тензорного слайдинга}}
 \setcounter{secnumdepth}{-1}
 \setcounter{tocdepth}{1}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\sffamily Тензорный слайдинг}
+\fancyhead[L]{\small\sffamily Методы выпуклой оптимизации}
 \fancyhead[R]{\small\sffamily ФПМИ МФТИ}
 \fancyfoot[C]{\small\sffamily\thepage}
 \renewcommand{\headrulewidth}{0.25pt}
@@ -41,20 +41,22 @@
 \begin{document}
 {\large\sffamily Математический практикум \quad Б05-504}\par
 \vspace{8mm}
-{\fontsize{28}{31}\selectfont\sffamily\bfseries\color{ink} Тензорный слайдинг}\par
-{\Large Восемь уроков по статье Михаила Ходырева}\par
-\vspace{5mm}
-Как уменьшить число вычислений одного градиента, сохранив требуемый бюджет обращений к другой функции? Первые четыре урока ведут от определения оракула до одного численного шага и его доказательства. В уроках 5--7 выводятся затраты, а в последнем разбирается протокол эксперимента.\par
-\vspace{5mm}
+{\fontsize{27}{31}\selectfont\sffamily\bfseries\color{ink} Методы выпуклой оптимизации}\par
+{\Large От градиентного спуска до тензорного слайдинга}\par
+\vspace{3mm}
+Михаил Ходырев, ФПМИ МФТИ. Научный руководитель --- Е. Р. Обжерин.\par
+\vspace{4mm}
+Как перейти от касательной в одной точке к алгоритму с гарантией точности? Почему иногда можно использовать один и тот же градиент несколько шагов подряд? Девять лекций ведут от первого вопроса ко второму. Для начала достаточно знать производную, скалярное произведение и матрицы.\par
+\vspace{3mm}
 \tableofcontents
-\vspace{6mm}
-\textbf{Как читать.} В конце каждого урока есть короткие вопросы и готовые разборы. На первом проходе проследи, где алгоритм впервые получает каждую величину. На втором можно повторить вычисления, сверяясь с ответами. Для доклада особенно важны уроки 3, 7 и 8.\par
-\textbf{Обозначения.} \(N_2\) считает обращения к \(f\), \(N_1\) считает обращения к \(g\), \(S_{\rm lin}\) считает решения систем на известных матрицах.
+\vspace{4mm}
+\textbf{Как читать.} В каждой лекции есть вывод метода, пример, упражнения с решениями и ссылки на его применение в статье. Лекции 1--4 посвящены методам первого порядка. Лекции 5--8 выводят оценки для тензорного слайдинга. Лекция 9 показывает, как перенести результат на аффинное множество.\par
+\textbf{Счётчики проекта.} \(N_2\) --- обращения к \(f\) с дорогими производными, \(N_1\) --- обращения к \(g\) с градиентом, \(S_{\rm lin}\) --- решения систем на известных матрицах.
 \let\lessonsection\section
 \renewcommand{\section}{\clearpage\lessonsection}
 \let\lessonsubsection\subsection
 \renewcommand{\subsection}[1]{%
-  \ifstrequal{#1}{Проверь себя}{\Needspace{16\baselineskip}}{\Needspace{4\baselineskip}}%
+  \ifstrequal{#1}{Упражнения с разбором}{\Needspace{8\baselineskip}}{\Needspace{4\baselineskip}}%
   \lessonsubsection{#1}}
 $body$
 \end{document}
