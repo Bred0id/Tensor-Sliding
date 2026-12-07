@@ -17,8 +17,4 @@
 
 Первые четыре урока связаны одним одномерным примером. В уроке 5 есть отдельная ручная проверка двух сдвигов, в уроке 8 — данные сквозного эксперимента из статьи. В каждом уроке после вопросов для самопроверки идут ответы с вычислениями.
 
-**Материалы доклада.** [Статья](tensor-sliding-mikhail.pdf) · [Презентация](tensor-sliding-mikhail-talk.pdf) · [Текст выступления](tensor-sliding-mikhail-speech.pdf) · [Журнал эксперимента](experiments/results.csv). Курс опирается на [версию статьи и слайдов от 7 декабря](https://github.com/Bred0id/Tensor-Sliding/tree/9d5342d4533f9dc9520ab8b37eb87a65dbb12de8). Дальнейшие изменения статьи публикуются в [ветке Михаила](https://github.com/Bred0id/Tensor-Sliding/tree/mikhail).
-
-## Воспроизведение
-
-Из корня репозитория можно сверить все 326 принятых точек командой `python3 -B experiments/run.py --check`. Тексты уроков хранятся в Markdown. Из них собирается общий PDF командой `bash lessons/build.sh`. Для локальной сборки нужны Pandoc, XeLaTeX с русскими переносами, `rsvg-convert` и шрифты Liberation и DejaVu.
+Полный текст статьи и протокол эксперимента находятся в [исследовательской ветке](https://github.com/Bred0id/Tensor-Sliding/tree/mikhail). Курс собирается командой `bash lessons/build.sh`.
