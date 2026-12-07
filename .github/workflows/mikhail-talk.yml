@@ -26,11 +26,11 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-lang-cyrillic texlive-fonts-recommended cm-super poppler-utils
-      - name: Compile slides and speaker text
+      - name: Compile slides, speaker text and defence questions
         working-directory: talk/mikhail
         run: |
           mkdir -p "$RUNNER_TEMP/typeset" "$RUNNER_TEMP/talk"
-          for source in main speech; do
+          for source in main speech questions; do
             for pass in 1 2 3; do
               pdflatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -output-directory="$RUNNER_TEMP/typeset" "$source.tex" > "$RUNNER_TEMP/typeset/$source-console.log" || { tail -n 60 "$RUNNER_TEMP/typeset/$source-console.log"; exit 1; }
             done
@@ -48,11 +48,29 @@ jobs:
           numbers = re.findall(r"СЛАЙД\s+(\d+)", speech)
           if numbers != list(map(str, range(1, len(slides) + 1))):
               raise SystemExit("Нумерация слайдов и сценария разошлась")
-          if not slides or "Михаил Ходырев" not in slides[0] or "Когда добавку можно убрать" not in slides[-1]:
+          if not slides or "Михаил Ходырев" not in slides[0] or "Выводы и область применимости" not in slides[-1]:
               raise SystemExit("Проверить титул и заключение")
+          script = Path("speech.tex").read_text()
+          slots = re.findall(r"\\speechslide\{(\d+)\}\{(\d+):(\d+)--(\d+):(\d+)\}", script)
+          end = 0
+          if [s[0] for s in slots] != numbers:
+              raise SystemExit("Проверить временные интервалы сценария")
+          for _, m1, s1, m2, s2 in slots:
+              start, stop = 60 * int(m1) + int(s1), 60 * int(m2) + int(s2)
+              if start != end or stop <= start or max(int(s1), int(s2)) >= 60:
+                  raise SystemExit("Непоследовательные отметки времени")
+              end = stop
+          if end != 8 * 60:
+              raise SystemExit("Сценарий должен занимать восемь минут")
+          answers = (root / "questions.txt").read_text()
+          ids = re.findall(r"^\s*(\d+)\.\s+", answers, re.MULTILINE)
+          count = Path("questions.tex").read_text().count(r"\question{")
+          if not count or ids != [str(i) for i in range(1, count + 1)]:
+              raise SystemExit("Проверить нумерацию вопросов")
           PY
           cp "$RUNNER_TEMP/typeset/main.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-talk.pdf"
           cp "$RUNNER_TEMP/typeset/speech.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-speech.pdf"
+          cp "$RUNNER_TEMP/typeset/questions.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-questions.pdf"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mikhail-talk
@@ -72,12 +90,12 @@ jobs:
         with:
           name: mikhail-talk
           path: ${{ runner.temp }}/talk
-      - name: Commit both PDFs to mikhail
+      - name: Commit talk PDFs to mikhail
         run: |
-          cp "$RUNNER_TEMP/talk/tensor-sliding-mikhail-talk.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-speech.pdf" .
-          git add -- tensor-sliding-mikhail-talk.pdf tensor-sliding-mikhail-speech.pdf
+          cp "$RUNNER_TEMP/talk"/tensor-sliding-mikhail-*.pdf .
+          git add -- tensor-sliding-mikhail-talk.pdf tensor-sliding-mikhail-speech.pdf tensor-sliding-mikhail-questions.pdf
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Пересобрать слайды и текст выступления Михаила"
+          git commit -m "Пересобрать слайды, текст выступления и ответы на вопросы"
           git push origin HEAD:refs/heads/mikhail

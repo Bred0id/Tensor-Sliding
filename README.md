@@ -4,7 +4,11 @@
 
 [Читать текущую статью Михаила (PDF)](https://github.com/Bred0id/Tensor-Sliding/blob/mikhail/tensor-sliding-mikhail.pdf) · [Рабочие заметки](https://github.com/Bred0id/Tensor-Sliding/blob/mikhail/notes/mikhail.md)
 
-[Слайды доклада](tensor-sliding-mikhail-talk.pdf) и [текст выступления на 15 минут](tensor-sliding-mikhail-speech.pdf). В тексте указаны номер слайда, время переключения и формула или строка таблицы, на которую стоит обратить внимание. [Исходники Beamer и текста](talk/mikhail)
+### Доклад Михаила на 8 минут
+
+- [Презентация, 8 слайдов](tensor-sliding-mikhail-talk.pdf). Постановка, выбор вложения, условие на невязку, теорема и сравнение двух схем при одном пороге точности.
+- [Текст выступления](tensor-sliding-mikhail-speech.pdf). Для каждого слайда указано время переключения. Курсивом даны подсказки докладчику.
+- [Вопросы к докладу и ответы](tensor-sliding-mikhail-questions.pdf). 16 вопросов с краткими устными ответами, выводами формул и разбором эксперимента. [Исходники всех трёх документов](talk/mikhail)
 
 ## Задача
 
@@ -68,4 +72,10 @@ python3 -B experiments/local.py
   cp paper/mikhail/build/main.pdf tensor-sliding-mikhail.pdf
 ```
 
-Шаблон доклада использует pdfLaTeX. Слайды и сценарий можно собрать из корня командой `cd talk/mikhail && latexmk -pdf -outdir=build main.tex speech.tex`. При изменениях в этом каталоге GitHub Actions также обновляет оба PDF в корне ветки.
+Для сборки материалов доклада из корня выполните
+
+```sh
+(cd talk/mikhail && latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex speech.tex questions.tex)
+```
+
+При изменениях в каталоге доклада GitHub Actions проверяет нумерацию слайдов и вопросов, хронометраж текста и публикует три PDF в корне ветки.
