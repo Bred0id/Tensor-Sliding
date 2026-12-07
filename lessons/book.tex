@@ -9,7 +9,8 @@
 \newfontfamily\cyrillicfontsf{Liberation Sans}
 \newfontfamily\cyrillicfonttt[Scale=0.89]{DejaVu Sans Mono}
 \usepackage{amsmath,amssymb,array,calc,longtable,booktabs,graphicx}
-\usepackage{microtype,xcolor,titlesec,fancyhdr,hyperref}
+\usepackage{microtype,xcolor,titlesec,needspace,float,etoolbox,fancyhdr,hyperref}
+\floatplacement{figure}{H}
 \definecolor{ink}{HTML}{193D56}
 \definecolor{linkblue}{HTML}{125B83}
 \hypersetup{colorlinks=true,linkcolor=ink,urlcolor=linkblue,pdfauthor={Михаил Ходырев, проект по тензорному слайдингу},pdftitle={Тензорный слайдинг. Восемь уроков по статье}}
@@ -51,5 +52,9 @@
 \textbf{Обозначения.} \(N_2\) считает обращения к \(f\), \(N_1\) считает обращения к \(g\), \(S_{\rm lin}\) считает решения систем на известных матрицах.
 \let\lessonsection\section
 \renewcommand{\section}{\clearpage\lessonsection}
+\let\lessonsubsection\subsection
+\renewcommand{\subsection}[1]{%
+  \ifstrequal{#1}{Проверь себя}{\Needspace{16\baselineskip}}{\Needspace{4\baselineskip}}%
+  \lessonsubsection{#1}}
 $body$
 \end{document}
