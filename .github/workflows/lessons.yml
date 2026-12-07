@@ -1,0 +1,66 @@
+name: Учебный курс по тензорному слайдингу
+
+on:
+  push:
+    branches: [lessons]
+    paths:
+      - 'lessons/**'
+      - '.github/workflows/lessons.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tensor-sliding-lessons
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Pandoc, XeLaTeX and Russian fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pandoc texlive-xetex texlive-latex-extra texlive-lang-cyrillic texlive-fonts-recommended lmodern fonts-liberation fonts-dejavu-core librsvg2-bin poppler-utils
+      - name: Compile the workbook and check the eight lessons
+        run: |
+          bash lessons/build.sh
+          pdftotext -layout tensor-sliding-lessons.pdf "$RUNNER_TEMP/lessons.txt"
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          pages = (Path(os.environ['RUNNER_TEMP']) / 'lessons.txt').read_text().split('\f')
+          text = ' '.join(' '.join(pages[1:]).split())
+          markers = re.findall(r'Урок\s+([1-8])\.\s+', text)
+          if markers != list('12345678') or text.count('Проверь себя') != 8:
+              raise SystemExit(f'Проверить главы и задания: {markers}')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tensor-sliding-lessons
+          path: tensor-sliding-lessons.pdf
+          retention-days: 5
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tensor-sliding-lessons
+          path: .
+      - name: Publish the compiled workbook
+        run: |
+          git add -- tensor-sliding-lessons.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Пересобрать учебный курс в PDF"
+          git push origin HEAD:refs/heads/lessons
