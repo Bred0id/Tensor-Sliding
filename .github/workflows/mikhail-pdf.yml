@@ -36,27 +36,36 @@ jobs:
         working-directory: paper/mikhail
         run: |
           mkdir -p "$RUNNER_TEMP/article"
-          for pass in 1 2 3; do
-            xelatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -output-directory="$RUNNER_TEMP/article" main.tex > "$RUNNER_TEMP/latex-console.log" || { tail -n 60 "$RUNNER_TEMP/latex-console.log"; exit 1; }
+          export TEXINPUTS=".:$RUNNER_TEMP/article:"
+          for source in main report; do
+            for pass in 1 2 3; do
+              xelatex -no-shell-escape -interaction=nonstopmode -file-line-error -halt-on-error -output-directory="$RUNNER_TEMP/article" "$source.tex" > "$RUNNER_TEMP/latex-console.log" || { tail -n 60 "$RUNNER_TEMP/latex-console.log"; exit 1; }
+            done
+            if grep -E 'undefined references|Citation .+ undefined|Reference .+ undefined|Missing character:|LABELS NOT IMPORTED' "$RUNNER_TEMP/article/$source.log"; then exit 1; fi
+            grep -F 'Overfull ' "$RUNNER_TEMP/article/$source.log" || true
+            pdftotext -layout "$RUNNER_TEMP/article/$source.pdf" "$RUNNER_TEMP/article/$source.txt"
           done
-          if grep -E 'undefined references|Citation .+ undefined|Reference .+ undefined|Missing character:' "$RUNNER_TEMP/article/main.log"; then exit 1; fi
           cp "$RUNNER_TEMP/article/main.pdf" "$RUNNER_TEMP/tensor-sliding-mikhail.pdf"
-          pdfinfo "$RUNNER_TEMP/tensor-sliding-mikhail.pdf"
-          grep -F 'Overfull ' "$RUNNER_TEMP/article/main.log" || true
-          pdftotext -layout "$RUNNER_TEMP/tensor-sliding-mikhail.pdf" "$RUNNER_TEMP/text.txt"
+          cp "$RUNNER_TEMP/article/report.pdf" "$RUNNER_TEMP/tensor-sliding-mikhail-report.pdf"
           python - <<'PY'
           from pathlib import Path
           import os
-          text = " ".join((Path(os.environ["RUNNER_TEMP"]) / "text.txt").read_text().split())
-          for title in ("Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана", "равномерные по кривизне", "Две ньютоновские операции", "Аффинные ограничения и квадратичная добавка", "Псевдокод и сквозная численная проверка", "Чувствительность к внутренней точности"):
+          root = Path(os.environ["RUNNER_TEMP"]) / "article"
+          text = " ".join((root / "main.txt").read_text().split())
+          for title in ("Введение", "Проверка тёплого старта", "Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана", "равномерные по кривизне", "Две ньютоновские операции", "Аффинные ограничения и квадратичная добавка", "Псевдокод и сквозная численная проверка", "Чувствительность к внутренней точности"):
               if title not in text:
                   raise SystemExit(f"Missing section: {title}")
+          report = " ".join((root / "report.txt").read_text().split())
+          if "Отчёт о работе за осенний семестр" not in report or "Какие работы использовались" not in report or "??" in report:
+              raise SystemExit("Проверить текст и ссылки семестрового отчёта")
           PY
-      - name: Save verified PDF
+      - name: Save verified PDFs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: article-pdf
-          path: ${{ runner.temp }}/tensor-sliding-mikhail.pdf
+          path: |
+            ${{ runner.temp }}/tensor-sliding-mikhail.pdf
+            ${{ runner.temp }}/tensor-sliding-mikhail-report.pdf
           if-no-files-found: error
           retention-days: 5
 
@@ -73,12 +82,12 @@ jobs:
         with:
           name: article-pdf
           path: ${{ runner.temp }}/article-pdf
-      - name: Commit only the verified PDF to the source branch
+      - name: Commit the verified paper and report to the source branch
         run: |
-          cp "$RUNNER_TEMP/article-pdf/tensor-sliding-mikhail.pdf" tensor-sliding-mikhail.pdf
-          git add -- tensor-sliding-mikhail.pdf
+          cp "$RUNNER_TEMP/article-pdf/tensor-sliding-mikhail.pdf" "$RUNNER_TEMP/article-pdf/tensor-sliding-mikhail-report.pdf" .
+          git add -- tensor-sliding-mikhail.pdf tensor-sliding-mikhail-report.pdf
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Пересобрать статью Михаила XeLaTeX"
+          git commit -m "Пересобрать математический текст и семестровый отчёт"
           git push origin HEAD:refs/heads/mikhail

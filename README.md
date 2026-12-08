@@ -2,7 +2,12 @@
 
 Математический практикум ФПМИ МФТИ. Научный руководитель — Е. Р. Обжерин.
 
-[Читать текущую статью Михаила (PDF)](https://github.com/Bred0id/Tensor-Sliding/blob/mikhail/tensor-sliding-mikhail.pdf) · [Рабочие заметки](https://github.com/Bred0id/Tensor-Sliding/blob/mikhail/notes/mikhail.md)
+## Материалы для сдачи за осенний семестр 2026 года
+
+1. [Математический текст «Тензорный слайдинг с редкими обновлениями градиента» (PDF)](tensor-sliding-mikhail.pdf). Введение, доказательства для задачи второго порядка, алгоритм и численная проверка. [Исходный текст](paper/mikhail/main.tex)
+2. [Отчёт Михаила Ходырева за семестр (PDF)](tensor-sliding-mikhail-report.pdf). Ход работы, проверенные гипотезы, эксперимент и роль основных публикаций. Номера утверждений и формул отсылают к математическому тексту. [Исходный текст](paper/mikhail/report.tex)
+
+[Рабочие заметки](notes/mikhail.md)
 
 ### Доклад Михаила на 8 минут
 
@@ -65,12 +70,17 @@ python3 -B experiments/local.py
 
 При $P=30$, $G=10$, $\varepsilon=0.01$ к первой подходящей принятой точке прямое вложение израсходовало $(N_2,N_1)=(16,12175)$, обратное — $(118,4)$. В обоих случаях решатель продолжал до предписанного числа шагов. За полный запуск обратная схема сделала 58 запросов к $g$ при каждом из $P=10,30,100$. В CSV столбец `n2k` показывает прирост дорогого счётчика за данный внешний шаг, включая неудачные внутренние пробы. `first` отмечает первое достижение точности, `final` — возврат алгоритма. [Протокол и условия опыта в разделе 7](paper/mikhail/sections/07-experiment.tex)
 
-При изменении статьи или кода опытов GitHub Actions в ветке `mikhail` сверяет протокол и обе таблицы, собирает статью XeLaTeX, проверяет ссылки и текст и сохраняет PDF в корне ветки. Для локальной сборки из корня выполните
+Математический текст и отчёт собираются XeLaTeX. Отчёт считывает номера утверждений из файла `main.aux` после сборки статьи. Из корня ветки выполните
 
 ```sh
-(cd paper/mikhail && latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex) &&
-  cp paper/mikhail/build/main.pdf tensor-sliding-mikhail.pdf
+(
+  cd paper/mikhail &&
+  latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build main.tex &&
+  TEXINPUTS=".:build:" latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build report.tex
+)
 ```
+
+При изменениях текстов или кода экспериментов GitHub Actions воспроизводит опыт, проверяет ссылки и сохраняет оба PDF в корне ветки.
 
 Для сборки материалов доклада из корня выполните
 
