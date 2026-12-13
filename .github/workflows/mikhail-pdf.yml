@@ -49,13 +49,18 @@ jobs:
           cp "$RUNNER_TEMP/article/report.pdf" "$RUNNER_TEMP/tensor-sliding-mikhail-report.pdf"
           python - <<'PY'
           from pathlib import Path
-          import os
+          import os, re
           root = Path(os.environ["RUNNER_TEMP"]) / "article"
-          text = " ".join((root / "main.txt").read_text().split())
-          for title in ("Введение", "Проверка тёплого старта", "Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана", "равномерные по кривизне", "Две ньютоновские операции", "Аффинные ограничения и квадратичная добавка", "Псевдокод и сквозная численная проверка", "Чувствительность к внутренней точности"):
+          def read_text(stem):
+              source = (root / (stem + ".txt")).read_text()
+              if "??" in source:
+                  raise SystemExit(f"Unresolved cross-reference in {stem}.pdf")
+              return " ".join(re.sub(r"(?<=[а-яёА-ЯЁ])-\s*\n\s*(?=[а-яё])", "", source).split())
+          text = read_text("main")
+          for title in ("Аннотация", "Введение", "Раздельные оценки", "Заключение", "Проверка тёплого старта", "Локализация и точный смысл оценок", "Сопоставление с опубликованными результатами", "Нулевая константа липшицевости гессиана", "равномерные по кривизне", "Две ньютоновские операции", "Аффинные ограничения и квадратичная добавка", "Псевдокод и сквозная численная проверка", "Чувствительность к внутренней точности"):
               if title not in text:
                   raise SystemExit(f"Missing section: {title}")
-          report = " ".join((root / "report.txt").read_text().split())
+          report = read_text("report")
           if "Отчёт о работе за осенний семестр" not in report or "Какие работы использовались" not in report or "??" in report:
               raise SystemExit("Проверить текст и ссылки семестрового отчёта")
           PY
