@@ -62,10 +62,27 @@ jobs:
               end = stop
           if end != 8 * 60:
               raise SystemExit("Сценарий должен занимать восемь минут")
+          # Заголовки и подсказки докладчик пропускает.
+          parts = script.split(r"\speechslide{")[1:]
+          if len(parts) != len(slots) or len(slides) != 8:
+              raise SystemExit("Ожидалось восемь слайдов с планом выступления")
+          total = 0
+          for (number, m1, s1, m2, s2), part in zip(slots, parts):
+              lines = re.findall(r"^\\say\{([^\n{}]+)\}\s*$", part, re.MULTILINE)
+              if len(lines) != part.count(r"\say{") or not lines:
+                  raise SystemExit(f"Проверить текст для слайда {number}")
+              words = len(re.findall(r"[А-Яа-яЁёA-Za-z0-9]+(?:-[А-Яа-яЁёA-Za-z0-9]+)*", " ".join(lines)))
+              span = 60 * (int(m2) - int(m1)) + int(s2) - int(s1)
+              total += words
+              if 60 * words > (span - 4) * 85:
+                  raise SystemExit(f"Слайд {number}: мало времени для спокойного чтения")
+          print(f"Всего {total} слов, запас при 85 словах/мин: {end - 60 * total / 85:.1f} с")
+          if end - 60 * total / 85 < 60:
+              raise SystemExit("Оставьте не меньше минуты на показ формул и паузы")
           answers = (root / "questions.txt").read_text()
           ids = re.findall(r"^\s*(\d+)\.\s+", answers, re.MULTILINE)
           count = Path("questions.tex").read_text().count(r"\question{")
-          if not count or ids != [str(i) for i in range(1, count + 1)]:
+          if count < 22 or ids != [str(i) for i in range(1, count + 1)]:
               raise SystemExit("Проверить нумерацию вопросов")
           PY
           cp "$RUNNER_TEMP/typeset/main.pdf" "$RUNNER_TEMP/talk/tensor-sliding-mikhail-talk.pdf"
