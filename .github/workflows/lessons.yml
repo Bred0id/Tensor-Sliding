@@ -36,10 +36,13 @@ jobs:
           text = ' '.join(' '.join(pages[1:]).split())
           sources = sorted(Path('lessons').glob('[0-9][0-9]-*.md'))
           chapters = [str(int(p.name[:2])) for p in sources]
-          if not chapters or chapters != list(map(str, range(len(sources)))):
+          if len(chapters) < 13 or chapters != list(map(str, range(len(sources)))):
               raise SystemExit(f'Нарушен порядок исходных глав: {chapters}')
+          for source in sources:
+              if "PAPERREV" in source.read_text():
+                  raise SystemExit(f"Не указана версия статьи: {source}")
           markers = re.findall(r'Лекция\s+(\d+)\.\s+', text)
-          if markers != chapters or 'PAPERREV' in text:
+          if markers != chapters:
               raise SystemExit(f'Главы в PDF: {markers}')
           for heading in ['Упражнения с разбором', 'Применение в статье']:
               if text.count(heading) != len(sources):

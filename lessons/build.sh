@@ -15,7 +15,7 @@ cd "$build_dir"
 for source in "$lesson_dir"/[0-9][0-9]-*.md; do
     sed -E 's@(\]\(figures/[[:alnum:]_-]+)\.svg\)@\1.pdf)@g' "$source" > "$(basename "$source")"
 done
-pandoc --from=markdown+tex_math_dollars --to=latex --standalone \
+pandoc --from=markdown+tex_math_dollars --to=latex-smart --standalone \
     --template="$lesson_dir/book.tex" --wrap=none --output=course.tex [0-9][0-9]-*.md
 for pass in 1 2 3; do
     xelatex -no-shell-escape -halt-on-error -file-line-error -interaction=nonstopmode course.tex > console.log \

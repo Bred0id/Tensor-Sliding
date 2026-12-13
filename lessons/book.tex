@@ -1,5 +1,5 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[a4paper,left=22mm,right=22mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[a4paper,left=22mm,right=22mm,top=21mm,bottom=20mm,headheight=15pt]{geometry}
 \usepackage{fontspec,polyglossia}
 \setdefaultlanguage{russian}
 \setmainfont{Liberation Serif}
@@ -27,10 +27,14 @@
 \titlespacing*{\section}{0pt}{0pt}{8pt}
 \titlespacing*{\subsection}{0pt}{11pt plus 3pt}{3pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt plus 1pt minus 1pt}
-\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\pretolerance=100
+\tolerance=1800
+\widowpenalty=5000
+\clubpenalty=5000
 \setlength{\tabcolsep}{4pt}
-\BeforeBeginEnvironment{longtable}{\Needspace{11\baselineskip}}
+\BeforeBeginEnvironment{longtable}{\Needspace{10\baselineskip}}
 \renewcommand{\arraystretch}{1.17}
 \providecommand{\tightlist}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
 \providecommand{\pandocbounded}[1]{#1}
@@ -45,14 +49,16 @@
 {\fontsize{27}{31}\selectfont\sffamily\bfseries\color{ink} Методы выпуклой оптимизации}\par
 {\Large От градиентного спуска до тензорного слайдинга}\par
 \vspace{3mm}
-Михаил Ходырев, ФПМИ МФТИ. Научный руководитель --- Е. Р. Обжерин.\par
+Михаил Ходырев, ФПМИ МФТИ. Научный руководитель — Е. Р. Обжерин.\par
 \vspace{4mm}
 Как обучать одну модель по двум архивам и обращаться к каждому из них лишь тогда, когда это необходимо? Начинаем с производной и заканчиваем доказательством раздельных оценок и разбором опыта.\par
 \vspace{1mm}
 {\small\setlength{\parskip}{0pt}\tableofcontents}
 \vspace{3mm}
-\textbf{Как читать.} В лекциях 0--4 разбираем задачу обучения и методы первого порядка. В лекциях 5--9 выводим оценки, на которых основана статья. В конце собираем алгоритм целиком, разбираем вклад источников и читаем протокол эксперимента.\par
-\textbf{Счётчики проекта.} \(N_2\) --- обращения к \(f\) с дорогими производными, \(N_1\) --- обращения к \(g\) с градиентом, \(S_{\rm lin}\) --- решения систем на известных матрицах.
+\textbf{Как читать.} В лекциях 0–4 разбираем задачу обучения и методы первого порядка. В лекциях 5–9 выводим оценки, на которых основана статья. В конце собираем алгоритм целиком, разбираем вклад источников и читаем протокол эксперимента.\par
+\textbf{Счётчики проекта.} \(N_2\) — обращения к \(f\) с дорогими производными, \(N_1\) — обращения к \(g\) с градиентом, \(S_{\rm lin}\) — решения систем на известных матрицах.
+\medskip
+\textbf{Перед докладом.} В лекции 10 проверьте на числах, почему двух четвертей длины шага хватает для внешнего метода. В лекции 11 найдите, где в доказательстве использована каждая статья. В лекции 12 проследите, откуда на седьмом слайде взялись четыре градиента и почему за полный запуск их 58.\par
 \let\lessonsection\section
 \renewcommand{\section}{\clearpage\lessonsection}
 \let\lessonsubsection\subsection
