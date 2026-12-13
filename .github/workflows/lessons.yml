@@ -25,7 +25,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends pandoc texlive-xetex texlive-latex-extra texlive-lang-cyrillic texlive-fonts-recommended lmodern fonts-liberation fonts-dejavu-core librsvg2-bin poppler-utils
-      - name: Собрать книгу и проверить девять лекций
+      - name: Собрать книгу и проверить все лекции
         run: |
           bash lessons/build.sh
           pdftotext -layout tensor-sliding-lessons.pdf "$RUNNER_TEMP/lessons.txt"
@@ -34,11 +34,15 @@ jobs:
           from pathlib import Path
           pages = (Path(os.environ['RUNNER_TEMP']) / 'lessons.txt').read_text().split('\f')
           text = ' '.join(' '.join(pages[1:]).split())
-          markers = re.findall(r'Лекция\s+([1-9])\.\s+', text)
-          if markers != list('123456789'):
+          sources = sorted(Path('lessons').glob('[0-9][0-9]-*.md'))
+          chapters = [str(int(p.name[:2])) for p in sources]
+          if not chapters or chapters != list(map(str, range(len(sources)))):
+              raise SystemExit(f'Нарушен порядок исходных глав: {chapters}')
+          markers = re.findall(r'Лекция\s+(\d+)\.\s+', text)
+          if markers != chapters or 'PAPERREV' in text:
               raise SystemExit(f'Главы в PDF: {markers}')
           for heading in ['Упражнения с разбором', 'Применение в статье']:
-              if text.count(heading) != 9:
+              if text.count(heading) != len(sources):
                   raise SystemExit(f'Проверить заголовок «{heading}»: {text.count(heading)}')
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
