@@ -1,0 +1,38 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\usepackage[a4paper,top=19mm,bottom=21mm,left=22mm,right=22mm,footskip=11mm]{geometry}
+\usepackage{fontspec,polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\usepackage{amsmath,unicode-math,xcolor}
+\setmathfont{Latin Modern Math}
+\input{common}
+\usepackage[unicode,colorlinks=true,linkcolor=ocean,pdfauthor={Михаил Ходырев, Андрей Коротченко},
+ pdftitle={Тензорный слайдинг второго порядка. Текст совместного выступления}]{hyperref}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\raggedright
+\newcommand{\pagehead}[2]{%
+ \ifnum#1>1\newpage\fi
+ {\sffamily\small\color{quiet}\jointtitle\hfill ФПМИ МФТИ \enspace 2026\par}
+ \vspace{2mm}{\color{grid}\hrule height .6pt}\vspace{4mm}
+ {\sffamily\LARGE\color{navy}\bfseries\speaker{#1}\hfill
+    \entry{start}{#1}–\entry{stop}{#2}\par}
+ \ifnum#1=1
+   \vspace{2mm}
+   {\sffamily\small План на 9:20, по 4:40 каждому. Михаил ведёт слайды 1–6,
+   Андрей Коротченко продолжает со слайда 7. Время указано от начала доклада.
+   Серые подсказки и заголовки вслух не читаются.\par}
+ \fi}
+\newcommand{\cue}[2]{%
+ \vspace{7mm}
+ \pdfbookmark[1]{#1. \entry{heading}{#1}}{n#1}%
+ {\sffamily\bfseries\color{ocean}#1.\enspace\entry{heading}{#1}\hfill \timing{#1}\par}
+ \vspace{1.2mm}
+ {\small\sffamily\color{quiet}#2\par}\vspace{1.5mm}}
+\newcommand{\say}[1]{{\fontsize{15.5}{20}\selectfont #1\par}}
+\begin{document}
+\input{lines}
+\end{document}

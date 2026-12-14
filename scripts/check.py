@@ -1,0 +1,87 @@
+"""Проверка собранного комплекта по тексту PDF, программе и таблице эксперимента."""
+
+import csv
+import re
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PDF = Path(sys.argv[1])
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def compact(text):
+    return "".join(c for c in unicodedata.normalize("NFKC", text) if c.isalnum()).lower()
+
+
+def pages(stem):
+    raw = subprocess.check_output(
+        ["pdftotext", "-layout", str(PDF / f"{stem}.pdf"), "-"], encoding="utf-8"
+    )
+    require("??" not in raw and "\ufffd" not in raw, f"Проверьте символы и ссылки в {stem}")
+    return [compact(p) for p in raw.split("\f") if p.strip()]
+
+
+def seconds(stamp):
+    m, s = map(int, stamp.split(":"))
+    require(0 <= s < 60, f"Некорректное время {stamp}")
+    return 60 * m + s
+
+
+article, slides, speech = pages("main"), pages("slides"), pages("speech")
+paper = "".join(article)
+speakers = ("Михаил Ходырев", "Андрей Коротченко")
+for author in speakers:
+    require(all(compact(author) in doc[0] for doc in (article, slides, speech)),
+            f"Пропущен автор {author}")
+for phrase in ("Теорема 6.1 (Раздельные оценки)", "Лемма 8.1 (Два несовместимых ответа)",
+               "Теорема 8.2 (Запросы для заданных центров)", "Следствие 8.3 (Квадратичный штраф",
+               "Вклад авторов", "On the Optimal Combination of Tensor Optimization Methods"):
+    require(compact(phrase) in paper, f"В статье нет фрагмента {phrase}")
+
+program = (ROOT / "talk/program.tex").read_text(encoding="utf-8")
+lines = (ROOT / "talk/lines.tex").read_text(encoding="utf-8")
+slots = [re.findall(r"\{([^{}]+)\}", row) for row in program.splitlines() if row.startswith(r"\slot")]
+cues = re.findall(r"\\cue\{(\d+)\}", lines)
+words = re.findall(r"\\say\{([^{}]+)\}", lines)
+require(len(slides) == len(slots) == len(cues) == len(words) == 12, "Разошлись слайды и реплики")
+require(len(speech) == 4, "Текст должен занимать по две страницы на докладчика")
+counts, durations, last = [0, 0], [0, 0], 0
+for i, ((n, author, start, stop, title, ref), cue, text) in enumerate(zip(slots, cues, words)):
+    who = i // 6
+    a, b = seconds(start), seconds(stop)
+    require(n == cue == str(i + 1) and author == speakers[who], f"Порядок выступления у {n}")
+    require(a == last and b > a, f"Пропуск в расписании у {n}")
+    last = b
+    page = speech[i // 3]
+    for phrase in (author, title):
+        require(compact(phrase) in slides[i] and compact(phrase) in page, f"Подпись {n}: {phrase}")
+    if i:
+        require(compact(ref) in slides[i], f"Проверьте ссылку слайда {n} на статью")
+    require(compact(text) in page and compact(start + stop) in page, f"Реплика или время {n}")
+    count = len(re.findall(r"[А-Яа-яЁё]+", text))
+    require(count * 60 / 80 + 4 <= b - a, f"Мало времени на слайд {n} при 80 словах в минуту")
+    counts[who] += count
+    durations[who] += b - a
+
+require(durations == [280, 280] and last <= 600, "Проверьте хронометраж обоих блоков")
+require(max(counts) <= 1.05 * min(counts), "Слишком различаются объёмы реплик")
+
+with (ROOT / "experiments/results.csv").open(encoding="utf-8") as src:
+    obs = {row["branch"]: row for row in csv.DictReader(src)
+           if row["P"] == "100" and row["schedule"] == "fixed" and row["first"] == "1"}
+for key, name in (("direct", "Прямое"), ("reverse", "Обратное")):
+    row = obs[key]
+    numbers = "".join(row[k] for k in ("k", "n2", "n1", "systems"))
+    require(compact(name) + numbers in slides[5], f"Слайд 6 не совпадает с CSV для {key}")
+
+print(f"Проверено страниц: статья {len(article)}, слайды {len(slides)}, текст {len(speech)}")
+for name, count, duration in zip(speakers, counts, durations):
+    print(f"{name} — слов в тексте {count}, {duration // 60}:{duration % 60:02d}")
+print(f"Запас до 10 минут — {600-last} с. Длительность рассчитана, фактическая речь не измерялась.")
