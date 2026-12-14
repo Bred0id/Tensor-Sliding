@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=19.5cm,y=0.56cm,line cap=round,font=\small\sffamily]
+ \draw[grid] (0.61,0)--(1.15,0);
+ \foreach \x/\lab in {0.65/{0,65},0.80/{0,80},0.95/{0,95},1.10/{1,10}}{
+   \draw[grid] (\x,0.10)--(\x,-0.10);
+   \node[below,text=quiet] at (\x,-0.10){\lab};}
+ \node[right] at (1.15,0){$s$};
+ \foreach \y/\lo/\hi/\cc/\lab in {1.85/0.925820/1.095445/ocean/{I_A},0.90/0.683190/0.766190/rust/{I_B}}{
+   \node[anchor=east,text=\cc] at (0.61,\y){$\lab$};
+   \draw[\cc,line width=2.2pt] (\lo,\y)--(\hi,\y);
+   \fill[\cc] (\lo,\y) circle[radius=2.2pt];
+   \fill[\cc] (\hi,\y) circle[radius=2.2pt];}
+\end{tikzpicture}

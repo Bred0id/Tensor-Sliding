@@ -1,0 +1,213 @@
+% !TeX program = xelatex
+% Из каталога paper: latexmk -xelatex main.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=24mm,top=21mm,bottom=22mm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+\usepackage{amsmath,amsthm,booktabs}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{tikz}
+\input{../figures/colors}
+\usepackage[unicode,colorlinks=true,linkcolor=ocean,citecolor=ocean,
+  urlcolor=ocean,pdfauthor={Михаил Ходырев, Андрей Коротченко},
+  pdftitle={Тензорный слайдинг второго порядка. Минимизация суммы и кубические шаги в заданных центрах}]{hyperref}
+\newtheorem{theorem}{Утверждение}[section]
+\newtheorem{principal}[theorem]{Теорема}
+\newtheorem{lemma}[theorem]{Лемма}
+\newtheorem{corollary}[theorem]{Следствие}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\emergencystretch=3em
+\pretolerance=100
+\tolerance=1600
+\raggedbottom
+
+\setlength{\parindent}{1.3em}
+\clubpenalty=7000
+\widowpenalty=7000
+\begin{document}
+\begin{center}
+  {\LARGE\bfseries Тензорный слайдинг второго порядка\par}
+  \vspace{4pt}
+  {\large Минимизация суммы и кубические шаги в заданных центрах\par}
+  \vspace{10pt}
+  {\large Михаил Ходырев \quad Андрей Коротченко\par}
+  \vspace{3pt}
+  {\small ФПМИ МФТИ \enspace\textperiodcentered\enspace Математический практикум, 2026\\
+  Научный руководитель Е.\,Р.~Обжерин\par}
+\end{center}
+\begin{quotation}\small
+\noindent\textbf{Аннотация.}
+Для минимизации суммы двух выпуклых функций доступны два независимых
+оракула. Первый возвращает производные до второго порядка, второй
+вычисляет градиент. Нужно ли обращаться ко второму оракулу каждый раз,
+когда меняется модель первой функции? Для получения одной приближённой
+точки минимума мы строим метод, в котором оценка числа запросов каждого
+типа зависит только от гладкости своего слагаемого, радиуса и точности.
+В доказательстве учитываются неточные решения кубических подзадач и
+отклонённые пробы. Если же требуется выдать допустимые кубические шаги
+в $T$ заданных центрах, на построенном одномерном семействе необходимо
+и достаточно $T$ запросов градиента второй функции. Все задачи семейства
+при этом имеют общий минимум. Различие двух требований к результату
+объясняет, почему локальная трудность повторного использования градиента
+совместима с разделением оракулов при минимизации.
+
+\smallskip
+\noindent\textit{Ключевые слова.} Выпуклая оптимизация, оракульная сложность,
+кубическая регуляризация, тензорный слайдинг, нижняя оценка.
+\end{quotation}
+
+\section*{Введение}
+Пусть при построении модели функции потерь на одной выборке доступны
+градиент и матрица вторых производных, а для потерь на другой выборке
+можно запрашивать градиент. Даже сравнительно дешёвый проход по второй
+выборке требует работы. Если оба запроса всегда делать вместе, число
+таких проходов будет расти с трудностью моделирования первой части.
+Можно ли выбирать частоту обновления каждого слагаемого отдельно?
+
+Исходная задача тензорного слайдинга имеет вид
+$\min_{x\in Q}\{f(x)+g(x)+\psi(x)\}$. У функции $f$ доступны производные
+до порядка $p$, у $g$ --- градиент, а для $\psi$ предполагается доступным
+проксимальный шаг. Основной результат работы относится к выпуклому случаю
+$p=2$, $Q=\R^n$, $\psi=0$. Обозначим через $M=L_{2,f}$ и $L_g$ константы
+липшицевости гессиана $f$ и градиента $g$, а через $R$ --- верхнюю границу
+расстояния от старта до решения. Для заданной точности $\varepsilon$
+сравним два масштаба
+\[
+ P=(MR^3/\varepsilon)^{2/7},\qquad G=(L_gR^2/\varepsilon)^{1/2}.
+\]
+\textbf{Одна точка.}
+В модели раздельных точных оракулов с полным гессианом и точной арифметикой
+предлагаемый алгоритм находит $y$ с $F(y)-F^\star\le\varepsilon$ за
+\[
+ N_2=O\big((1+P)\log^2(2+P)\big),\qquad
+ N_1=O\big((1+G)\log^2(2+G)\big)
+\]
+запросов к $f$ и $g$ соответственно (теорема~\ref{thm:uniform}
+и формула~\eqref{eq:own-parameters}). В частности, увеличение $M$ при
+фиксированных $L_g,R,\varepsilon$ сохраняет верхнюю границу для $N_1$.
+
+\textbf{Идея метода.} Обычно внутри одной модели $f$ уточняют вклад
+$g$~\cite{kgd}. При $G>P$ эта схема даёт требуемые оценки. Когда
+$G\le P$, мы меняем порядок вычислений. Внешний метод строит линейную
+аппроксимацию $g$, внутренний делает несколько шагов по $f$ с тем же
+наклоном. Квадратичный штраф ограничивает ошибку линеаризации. Главный
+вопрос состоит в том, сколько обращений к $f$ теперь потребуется суммарно
+по всем внутренним задачам.
+
+\textbf{Последовательность шагов.}
+Другой способ сэкономить запросы состоит в том, чтобы сохранять порядок
+вложения и переносить уже известную информацию из одной кубической
+подзадачи в следующую. Для проверки возможностей такого переноса
+рассматриваем задачу с фиксированными центрами. Алгоритм должен выдать
+$T$ смещений, каждое из которых удовлетворяет условию на невязку своей
+модели. В теореме~\ref{thm:fixed} строим семейство, на котором для
+гарантированного решения требуется ровно $T$ запросов к $g$ даже при
+доступе к значениям и производным во всех ранее запрошенных точках.
+Здесь $T$ задаётся на входе. Отождествлять его с числом обращений
+к первому оракулу при поиске минимума нельзя.
+
+\textbf{План доказательства.} В разделе~\ref{sec:reverse} из убывания
+потенциала ускоренного проксимального метода~\cite{ms} получаем ограничение
+на расстояния до решений внутренних задач. С его помощью суммируем локальные
+оценки тензорного метода~\cite{kg}. Разделы~\ref{sec:local} и~\ref{sec:switch}
+посвящены точности внутренних решений и прямому порядку вложения.
+В разделах~\ref{sec:localization} и~\ref{sec:uniform} последовательно
+устраняем зависимость от глобальной гладкости градиента $f$ и от нормы
+стартового гессиана. Сопоставление с литературой приведено в
+разделе~\ref{sec:sources}. Для воспроизведения алгоритма достаточно
+псевдокода раздела~\ref{sec:experiment} вместе с критериями раздела~\ref{sec:uniform}.
+
+В разделе~\ref{sec:fixed} сначала разбираем один переход между центрами,
+затем доказываем нижнюю оценку с помощью независимого выбора производной
+на непересекающихся интервалах. В следствии~\ref{cor:prox-blocks}
+переносим её на нормировку из прямого вложения при заданных штрафах.
+
+\input{sections/01-reverse-sliding}
+\input{sections/02-inexact-step}
+\input{sections/03-oracle-separation}
+\input{sections/04-localization}
+\input{sections/05-sources}
+\input{sections/06-uniform-oracles}
+\input{sections/07-experiment}
+\input{sections/08-prescribed}
+
+\section*{Заключение}
+Теоремы~\ref{thm:uniform} и~\ref{thm:fixed} отвечают на два вопроса
+об экономии градиентов. Для получения одной точки с заданной точностью
+по значению функции можно выбирать порядок вложения методов. При $G\le P$
+одно линейное приближение $g$ обслуживает несколько обновлений модели
+$f$. Убывание потенциала ограничивает суммарную стоимость этих обновлений.
+При $G>P$ достаточно прямого вложения. Следствие~\ref{cor:affine}
+сохраняет вывод при аффинных ограничениях и известной выпуклой
+квадратичной добавке.
+
+Если каждый из заданных центров требует своего допустимого шага, общих
+сведений об оптимуме может оказаться недостаточно. В построенном
+семействе каждый шаг раскрывает локальный выбор производной, а
+минимизатор~\eqref{eq:common-min} вообще от этих выборов не зависит.
+Это исключает универсальную экономию за счёт переноса старых ответов
+при таком задании центров. Вопрос о числе необходимых запросов вдоль
+конкретной адаптивно построенной траектории требует отдельного анализа.
+
+Разделение оракулов оставляет открытым вопрос о полной стоимости вычислений.
+В эксперименте раздела~\ref{sec:experiment} экономия запросов к $g$
+сопровождается ростом числа решений линейных систем. Дальнейшее
+обобщение на произвольный проксимальный член потребует контролировать
+и цену его обработки, и вклад выбранного субградиента в невязку.
+
+\paragraph{Вклад авторов.}
+Михаил Ходырев исследовал выбор порядка вложения, стоимость приближённых
+шагов и численное сравнение двух схем. Андрей Коротченко исследовал
+перенос информации между кубическими подзадачами, построил семейство
+для нижней оценки и проверил его на одномерных примерах.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{kg} D.~Kovalev, A.~Gasnikov.
+  The First Optimal Acceleration of High-Order Methods in Smooth Convex Optimization.
+  \textit{NeurIPS}, 2022.
+  \href{https://arxiv.org/pdf/2205.09647}{Версия с алгоритмами 3–4 и приложениями B–E}.
+\bibitem{ms} R.\,D.\,C.~Monteiro, B.\,F.~Svaiter.
+  An Accelerated Hybrid Proximal Extragradient Method for Convex Optimization
+  and Its Implications to Second-Order Methods.
+  \textit{SIAM Journal on Optimization}, 2013.
+  \href{https://doi.org/10.1137/110833786}{DOI 10.1137/110833786}.
+\bibitem{kgd} D.~Kamzolov, A.~Gasnikov, P.~Dvurechensky.
+  On the Optimal Combination of Tensor Optimization Methods, 2020.
+  \href{https://arxiv.org/abs/2002.01004}{arXiv:2002.01004}, §§\,4–5.
+\bibitem{bt} A.~Beck, M.~Teboulle.
+  A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems.
+  \textit{SIAM Journal on Imaging Sciences}, 2(1), 183--202, 2009.
+  \href{https://doi.org/10.1137/080716542}{DOI 10.1137/080716542}.
+\bibitem{ags} G.~Lan, Y.~Ouyang.
+  Accelerated Gradient Sliding for Structured Convex Optimization.
+  \href{https://optimization-online.org/wp-content/uploads/2016/09/5632.pdf}
+  {Текст со следствием~2.2}, 2016.
+\bibitem{ivanova} A.~Ivanova, E.~Vorontsova, D.~Pasechnyuk et al.
+  Oracle Complexity Separation in Convex Optimization.
+  \textit{J. Optim. Theory Appl.}, 193, 462--490, 2022.
+  \href{https://doi.org/10.1007/s10957-022-02038-7}{Журнальная версия},
+  \href{https://arxiv.org/pdf/2002.02706}{версия с предположением~4}.
+\bibitem{hyperfast} D.~Kamzolov, A.~Gasnikov.
+  Near-Optimal Hyperfast Second-Order Method for Convex Optimization and its Sliding.
+  \href{https://arxiv.org/abs/2002.09050}{arXiv:2002.09050}.
+\bibitem{ass} Y.~Arjevani, O.~Shamir, R.~Shiff.
+  Oracle Complexity of Second-Order Methods for Smooth Convex Optimization.
+  \href{https://arxiv.org/pdf/1705.07260}{arXiv:1705.07260}, теорема~2.
+\bibitem{drori} Y.~Drori.
+  The Exact Information-Based Complexity of Smooth Convex Minimization.
+  \href{https://arxiv.org/pdf/1606.01424}{arXiv:1606.01424}, теорема~3.
+\end{thebibliography}
+\endgroup
+\end{document}
