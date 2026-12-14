@@ -21,9 +21,9 @@ def compact(text):
     return "".join(c for c in unicodedata.normalize("NFKC", text) if c.isalnum()).lower()
 
 
-def pages(stem):
+def pages(stem, mode="-layout"):
     raw = subprocess.check_output(
-        ["pdftotext", "-layout", str(PDF / f"{stem}.pdf"), "-"], encoding="utf-8"
+        ["pdftotext", mode, str(PDF / f"{stem}.pdf"), "-"], encoding="utf-8"
     )
     require("??" not in raw and "\ufffd" not in raw, f"Проверьте символы и ссылки в {stem}")
     return [compact(p) for p in raw.split("\f") if p.strip()]
@@ -36,6 +36,11 @@ def seconds(stamp):
 
 
 article, slides, speech = pages("main"), pages("slides"), pages("speech")
+# В таблице с несколькими колонками -layout может вставить между частями
+# перенесённого слова всю соседнюю колонку. Сверяем также порядок отрисовки.
+reading_order = pages("slides", "-raw")
+require(len(slides) == len(reading_order), "Нарушен порядок страниц")
+slides = [layout + "|" + raw for layout, raw in zip(slides, reading_order)]
 paper = "".join(article)
 speakers = ("Михаил Ходырев", "Андрей Коротченко")
 for author in speakers:
@@ -53,7 +58,7 @@ cues = re.findall(r"\\cue\{(\d+)\}", lines)
 words = re.findall(r"\\say\{([^{}]+)\}", lines)
 require(len(slides) - 1 == len(slots) == len(cues) == len(words) == 12, "Разошлись слайды и реплики")
 for phrase in ("Сопоставление с близкими работами", "Монтейру", "Двуреченский", "Ковалёв", "Иванова", "Настоящая работа"):
-    require(compact(phrase) in slides[-1], f"Слайд сравнения: отсутствует {phrase}")
+    require(compact(phrase) in slides[-1], f"Слайд сравнения: отсутствует {phrase}. Извлечено: {reading_order[-1]}")
 require(len(speech) == 4, "Текст должен занимать по две страницы на докладчика")
 counts, durations, last = [0, 0], [0, 0], 0
 for i, ((n, author, start, stop, title, ref), cue, text) in enumerate(zip(slots, cues, words)):
@@ -64,7 +69,7 @@ for i, ((n, author, start, stop, title, ref), cue, text) in enumerate(zip(slots,
     last = b
     page = speech[i // 3]
     for phrase in (author, title):
-        require(compact(phrase) in slides[i] and compact(phrase) in page, f"Подпись {n}: {phrase}")
+        require(compact(phrase) in slides[i] and compact(phrase) in page, f"Подпись {n}: {phrase}. Извлечено: {reading_order[i]}")
     if i:
         require(compact(ref) in slides[i], f"Проверьте ссылку слайда {n} на статью")
     require(compact(text) in page and compact(start + stop) in page, f"Реплика или время {n}")
