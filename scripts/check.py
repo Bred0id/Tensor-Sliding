@@ -64,20 +64,20 @@ require(sum(map(len, speeches)) == lines.count(r"\say{") + lines.count(r"\analog
 def word_count(text):
     return len(re.findall(r"[A-Za-zА-Яа-яЁё]+|[0-9]+", text))
 
-require(len(slides) - 1 == len(slots) == len(cues) == len(speeches) == 12, "Разошлись слайды и реплики")
+require(len(slides) - 1 == len(slots) == len(cues) == len(speeches) == 16, "Разошлись слайды и реплики")
 for phrase in ("Сопоставление с близкими работами", "Монтейру", "Двуреченский", "Ковалёв", "Иванова", "Настоящая работа"):
     require(compact(phrase) in slides[-1], f"Слайд сравнения: отсутствует {phrase}. Извлечено: {reading_order[-1]}")
-require(len(speech) == 4, "Текст должен занимать по две страницы на докладчика")
+require(len(speech) == 8, "Текст должен занимать по четыре страницы на докладчика")
 counts, extras, durations, last = [0, 0], [0, 0], [0, 0], 0
 for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots, cues, speeches)):
     require(any(tag == "say" for tag, _ in parts), f"Пропущена речь для слайда {n}")
     text = " ".join(phrase for tag, phrase in parts)
-    who = i // 6
+    who = i // 8
     a, b = seconds(start), seconds(stop)
     require(n == cue == str(i + 1) and author == speakers[who], f"Порядок выступления у {n}")
     require(a == last and b > a, f"Пропуск в расписании у {n}")
     last = b
-    page = speech[i // 3]
+    page = speech[i // 2]
     for phrase in (author, title):
         require(compact(phrase) in slides[i] and compact(phrase) in page, f"Подпись {n}: {phrase}. Извлечено: {reading_order[i]}")
     if i:
@@ -85,36 +85,61 @@ for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots
     require(compact(text) in page and compact(start + stop) in page, f"Реплика или время {n}")
     count = word_count(text)
     extra = sum(word_count(phrase) for tag, phrase in parts if tag == "analogy")
-    require(count * 60 / 80 + 4 <= b - a, f"Мало времени на слайд {n} при 80 словах в минуту")
+    require(count * 60 / 100 + 5 <= b - a, f"Мало времени на слайд {n} при 100 словах в минуту и паузе 5 с")
     counts[who] += count - extra
     extras[who] += extra
     durations[who] += b - a
 
-require(durations == [280, 280] and last <= 600, "Проверьте хронометраж обоих блоков")
+require(durations == [480, 480] and last == 960, "Проверьте хронометраж обоих блоков")
 require(max(counts) <= 1.05 * min(counts), "Слишком различаются объёмы реплик")
 
 with (ROOT / "experiments/results.csv").open(encoding="utf-8") as src:
-    first = [row for row in csv.DictReader(src) if row["schedule"] == "fixed" and row["first"] == "1"]
+    rows = list(csv.DictReader(src))
+    first = [row for row in rows if row["schedule"] == "fixed" and row["first"] == "1"]
 obs = {row["branch"]: row for row in first if row["P"] == "100"}
 for key, name in (("direct", "Прямое"), ("reverse", "Обратное")):
     row = obs[key]
     numbers = "".join(row[k] for k in ("k", "n2", "n1", "systems"))
-    require(compact(name) + numbers in slides[5], f"Слайд 6 не совпадает с CSV для {key}")
+    require(compact(name) + numbers in slides[6], f"Слайд 7 не совпадает с CSV для {key}")
 
-# Две ломаные на слайде 6. Абсциссы равны log(P/3), ординаты заданы в тысячах.
+# Две ломаные на слайде 7. Абсциссы равны log(P/3), ординаты заданы в тысячах.
 chart = (ROOT / "talk/systems.tex").read_text(encoding="utf-8")
 curves = re.findall(r"\\draw\[(?:ocean|rust),[^]]*line width=[^]]+\]([^;]+);", chart)
-require(len(curves) == 2, "Проверить линии графика на слайде 6")
+require(len(curves) == 2, "Проверить линии графика на слайде 7")
 for curve, method in zip(curves, ("baseline", "switch")):
     coords = re.findall(r"\(([\d.]+),([\d.]+)\)", curve)
     data = sorted((int(r["P"]), int(r["systems"])) for r in first if r["method"] == method)
     require(len(coords) == len(data) == 4, f"Проверить число точек для {method}")
     for (x, y), (scale, systems) in zip(coords, data):
         require(abs(float(x) - math.log(scale / 3)) < 0.00051 and round(float(y) * 1000) == systems,
-                f"Слайд 6 не совпадает с CSV при P={scale}, метод {method}")
+                f"Слайд 7 не совпадает с CSV при P={scale}, метод {method}")
+
+# Порог и полный запуск дают разные сравнения. Сверяем обе строки.
+for flag in ("first", "final"):
+    trial = {row["branch"]: row for row in rows
+             if row["P"] == "100" and row["schedule"] == "fixed" and row[flag] == "1"}
+    reverse = trial["reverse"]
+    data = trial["direct"]["systems"] + reverse["systems"] + reverse["k"] + reverse["n1"]
+    require(data in slides[7], f"Слайд 8 не совпадает с CSV для {flag}")
+for field in ("hpe_ratio", "frozen_ratio"):
+    ratios = [float(row[field]) for row in rows if row[field]]
+    peak = compact(f"{max(ratios):.5f}")
+    require(peak in slides[7] and str(len(ratios)) in slides[7],
+            f"На слайде 8 неверный максимум или число проверок {field}")
+
+# В теореме 8.2 ограничен только N1. Для N2 проверяем счётчик реализации.
+centres = (1, 2, 4, 8, 16)
+for label, pairs in (
+        ("Смещения во всех центрах", [(t, t) for t in centres]),
+        ("Минимум по производным в 5", [(1, 1)] * len(centres)),
+        ("Минимум по формуле при известном T", [(0, 0)] * len(centres))):
+    require(compact(label) + "".join(f"{a}{b}" for a, b in pairs) in slides[14],
+            f"Проверьте строку слайда 15 «{label}»")
+require("планынаследующийсеместр" in slides[15], "Нет планов на следующий семестр")
 
 print(f"Проверено страниц: статья {len(article)}, слайды {len(slides)-1} и один резервный, текст {len(speech)}")
 for name, count, optional, duration in zip(speakers, counts, extras, durations):
     print(f"{name} — основной текст {count}, с аналогиями {count + optional} слов, "
           f"{duration // 60}:{duration % 60:02d}")
-print(f"Запас до 10 минут — {600-last} с. Длительность рассчитана, фактическая речь не измерялась.")
+print(f"Всего {last // 60}:{last % 60:02d}. Расчёт при 100 словах в минуту "
+      "с паузами от 5 с на слайд. Фактическая речь не измерялась.")

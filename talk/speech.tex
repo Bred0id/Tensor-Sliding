@@ -22,22 +22,22 @@
     \entry{start}{#1}–\entry{stop}{#2}\par}
  \ifnum#1=1
    \vspace{2mm}
-   {\sffamily\small План на 9:20, по 4:40 каждому. Слайды 1–6 ведёт Михаил Ходырев,
-   7–12 — Андрей Коротченко. Слайд 13 оставлен для вопросов.
-   Серые ремарки вслух не читаются.
-   \textcolor{ocean}{Фразы в скобках можно пропустить. Время на них уже учтено.}\par}
+   {\sffamily\small План на 16 минут. Слайды 1–8 ведёт Михаил Ходырев,
+   9–16 — Андрей Коротченко. Слайд 17 оставлен для вопросов.
+   Серые подсказки вслух не читаются.
+   \textcolor{ocean}{Пояснения в скобках можно пропустить. Время на них учтено.}\par}
  \fi}
 \newcommand{\cue}[2]{%
- \vspace{4.5mm}
+ \vspace{6mm}
  \pdfbookmark[1]{#1. \entry{heading}{#1}}{n#1}%
- {\sffamily\bfseries\color{navy}\fontsize{11.6}{14}\selectfont#1.\enspace\entry{heading}{#1}\hfill \timing{#1}\par}
- \vspace{1.2mm}
+ {\sffamily\bfseries\color{navy}\fontsize{13.6}{16.5}\selectfont#1.\enspace\entry{heading}{#1}\hfill \timing{#1}\par}
+ \vspace{1.6mm}
  {\small\sffamily\color{quiet}#2\par}\vspace{1.5mm}}
-\newcommand{\say}[1]{{\fontsize{14.3}{17.6}\selectfont #1\par}}
+\newcommand{\say}[1]{{\fontsize{15}{19.3}\selectfont #1\par\smallskip}}
 \newcommand{\analogy}[1]{%
  \par\nobreak\smallskip
- {\leftskip=1em\rightskip=0pt plus 2em\color{ocean}\itshape
-  \fontsize{13.4}{16.4}\selectfont (#1)\par}%
+ {\leftskip=1em\rightskip=0pt plus 1fil\color{ocean}\itshape
+  \fontsize{14.4}{18}\selectfont (#1)\par}%
  \nobreak\smallskip}
 \begin{document}
 \input{lines}

@@ -1,7 +1,7 @@
 % !TeX program = pdflatex
 \input{preamble}
 \title[Тензорный слайдинг]{\jointtitle\\[2pt]\jointsubtitle}
-\author[\currentauthor]{\speaker{1}\qquad\speaker{7}\\[2pt]
+\author[\currentauthor]{\speaker{1}\qquad\speaker{9}\\[2pt]
   {\small Научный руководитель Е.\,Р.~Обжерин}}
 \institute[МФТИ]{Московский физико-технический институт}
 \date[2026]{Матпрактикум ФПМИ, 2026}
@@ -21,7 +21,7 @@
  \min_{x\in\R^n} F(x)=f(x)+g(x),\qquad
  x^\star\in\arg\min F,\qquad \norm{x_0-x^\star}\le R.
 \]
-Функции $f$ и $g$ выпуклы. Доступны два независимых точных оракула.
+Здесь $p=2$, $\psi=0$, функции $f$ и $g$ выпуклы. Доступны два независимых точных оракула.
 \[
  \mathcal O_2(x)=(f(x),\nabla f(x),\nabla^2 f(x)),\qquad
  \mathcal O_1(x)=(g(x),\nabla g(x)).
@@ -29,7 +29,7 @@
 \end{statement}
 \begin{itemize}
  \item $f\in C^2$, \quad $\norm{\nabla^2 f(x)-\nabla^2 f(y)}_{\mathrm{op}}\le M\norm{x-y}$.
- \item $\norm{\nabla g(x)-\nabla g(y)}\le L_g\norm{x-y}$. Параметры $M,L_g,R$ известны.
+ \item $\norm{\nabla g(x)-\nabla g(y)}\le L_g\norm{x-y}$. Известны $M,R,\eps>0$ и $L_g\ge0$.
 \end{itemize}
 \begin{tinyblock}{Цель работы \hfill \paperlink{\pointer{2}}}
 Получить $F(y)-F^\star\le\eps$ и раздельно оценить число обращений $N_2$ к $\mathcal O_2$
@@ -38,30 +38,31 @@
 \end{frame}
 
 \begin{frame}{\topic{3}}
-\begin{statement}{Прямое вложение}
+\begin{statement}{Ориентир для прямого вложения \hfill \paperlink{\pointer{3}}}
 \compactmath
-Для каждой модели второго порядка функции $f$ решаем подзадачу с участием $g$.
-Даже один запрос $\nabla g$ на каждое построение даёт в верхней оценке слагаемое порядка $N_2$.
 \[
- P=\left(\frac{MR^3}{\eps}\right)^{2/7},\qquad G=\sqrt{\frac{L_gR^2}{\eps}},
- \qquad N_2=\widetilde O(1+P),\quad N_1=\widetilde O(1+G+N_2).
+ P=\left(\frac{MR^3}{\varepsilon}\right)^{2/7},\qquad
+ G=\sqrt{\frac{L_gR^2}{\varepsilon}},\qquad
+ N_2=\widetilde O(1+P),\quad N_1=\widetilde O(1+G+\underbrace{N_2}_{\text{добавка}}).
 \]
+Запрашивая $g$ для каждой модели $f$, платим и за отклонённые пробы.
 \end{statement}
-\medskip
+\smallskip
 \centering
 \begin{tabular}{@{}llll@{}}
 \toprule
 Режим & Вложение & Фиксируем & Обновляем внутри\\
 \midrule
 $G>P$ & Прямое & Модель $f$ & Градиент $g$\\
-$G\le P$ & Обратное & Градиент $g$ в центре шага & Модель $f$\\
+$G\le P$ & Обратное & Градиент $g$ в центре & Модель $f$\\
 \bottomrule
 \end{tabular}
-\par\medskip
-\begin{tinyblock}{Критерий выбора \hfill \paperlink{\pointer{3}}}
-При $G>P$ имеем $P+G\le 2G$. При $G\le P$ меняем порядок вложения.
-Требуется оценить суммарное число запросов к $f$ по всем внутренним задачам.
+\par\smallskip
+\begin{tinyblock}{Выбор порядка вложения}
+При $G>P$ имеем $P+G\le 2G$. При $G\le P$ меняем порядок вложения и проверяем,
+что суммарно по внутренним задачам $N_2=\widetilde O(1+P)$.
 \end{tinyblock}
+\source{Тензорный слайдинг\enspace —\enspace \kgd, §§ 4–5.}
 \end{frame}
 
 \begin{frame}{\topic{4}}
@@ -85,11 +86,36 @@ $\lambda\norm{\nabla h_k(y_k)}\le t_k/4$.
 \]
 \end{tinyblock}
 \textbf{Следствие.} На $K$ внешних шагов достаточно $N_1\le 2K$ запросов.
-Градиент в $z_k$ задаёт подзадачу, градиент в $y_k$ используется во внешнем обновлении.
+В $z_k$ задаём подзадачу, в $y_k$ вычисляем градиент для внешнего обновления.
 \end{frame}
 
 \begin{frame}{\topic{5}}
-\begin{statement}{\paperlink{\pointer{5}}. Совместные оценки для одной выходной точки}
+\begin{statement}{Внутренняя модель при $G\le P$ \hfill \paperlink{\pointer{5}}}
+\compactmath
+Для ускоренного решения задачи с $h_k$ используем
+$\mathcal A(u)=h_k(u)+\norm{u-c}^2/(2\ell)$.
+В точке $x$ один запрос к $f$ даёт данные для $b=\nabla\mathcal A(x)$ и $H=\nabla^2\mathcal A(x)$.
+\[
+ m_x(s)=\langle b,s\rangle+\tfrac12\langle Hs,s\rangle+\tfrac M3\norm{s}^3,
+ \qquad \norm{\nabla m_x(s)}\le \tfrac M4\norm{s}^2.
+\]
+\end{statement}
+\begin{tinyblock}{Поиск сдвига при $b\ne0$}
+\compactmath
+\[
+ (H+\tau I)s=-b
+ \quad\Longrightarrow\quad \nabla m_x(s)=(M\norm{s}-\tau)s .
+\]
+Достаточно подобрать $\tau\ge0$ так, чтобы
+$|\tau-M\norm{s}|\le M\norm{s}/4$.
+При изменении $\tau$ используем сохранённые $H$ и $b$.
+\end{tinyblock}
+\textbf{Учёт затрат.} Каждая система увеличивает $\slin$. Для проверки истинного градиента
+в $x+s$ нужен запрос к $f$. Градиент $g$ в центре $z_k$ остаётся прежним.
+\end{frame}
+
+\begin{frame}{\topic{6}}
+\begin{statement}{\paperlink{\pointer{6}}. Совместные оценки для одной выходной точки}
 \compactmath
 \textbf{Условия.} Выпуклость, липшицевы гессиан $f$ и градиент $g$, полный гессиан,
 точная арифметика. При выборе вложения по $P$ и $G$ получаем $F(y)-F^\star\le\eps$ за
@@ -105,7 +131,7 @@ $\lambda\norm{\nabla h_k(y_k)}\le t_k/4$.
 \[
  N_{2,k}=O\big(\log^2(2+M\lambda R)+(M\lambda d_k)^{2/7}\big).
 \]
-Из убывания потенциала и неравенства Гёльдера следует
+Убывание потенциала и неравенство Гёльдера дают
 \[
  \sum_{k=1}^K k^2d_k^2\le CR^2 \quad\Longrightarrow\quad
  \sum_{k=1}^K (M\lambda d_k)^{2/7}
@@ -114,7 +140,7 @@ $\lambda\norm{\nabla h_k(y_k)}\le t_k/4$.
 \end{tinyblock}
 \end{frame}
 
-\begin{frame}{\topic{6}}
+\begin{frame}{\topic{7}}
 \compactmath
 \textbf{Задача.} $x_0=(1,0)$, $t=x_1+x_2$, $R=L_g=1$, $G=10$, $\eps=0{,}01$.
 \[
@@ -127,7 +153,7 @@ $\lambda\norm{\nabla h_k(y_k)}\le t_k/4$.
 \column{.586\linewidth}
 \textbf{Первая принятая точка} с $F(y_k)-F^\star\le\eps$.
 При $P=100$ получены следующие затраты.
-\par\medskip
+\par\smallskip
 {\centering
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -136,19 +162,51 @@ $\lambda\norm{\nabla h_k(y_k)}\le t_k/4$.
 Обратное & 2 & $186$ & $4$ & $6\,787$ \\
 \bottomrule
 \end{tabular}\par}
-\medskip
+\smallskip
 $\slin$ обозначает число решений систем.
-За полный запуск обратной схемы $N_1=58$.
+При $P=30$ число систем снижается с $12\,167$ до $2\,682$.
 \end{columns}
-\begin{tinyblock}{Вывод \hfill \paperlink{\pointer{6}}}
-До достижения порога сэкономлено $6\,102$ запроса к $g$, но потребовалось на $690$ решений
-систем больше. По числу градиентных вычислений нельзя судить о времени работы.
+\begin{tinyblock}{Вывод \hfill \paperlink{\pointer{7}}}
+При $P=100$ до порога обратная схема экономит $6\,102$ запроса к $g$.
+Дополнительно требуются $168$ обращений к $f$ и $690$ решений линейных систем.
 \end{tinyblock}
 \end{frame}
-\begin{frame}{\topic{7}}
-\begin{statement}{Кубическая модель второго порядка на прямой \hfill \paperlink{\pointer{7}}}
+
+\begin{frame}{\topic{8}}
+\begin{statement}{Как меняется сравнение при $P=100$ \hfill \paperlink{\pointer{8}}}
+Минимум известен наблюдателю. После первого достижения порога обе схемы продолжают работу.
+\end{statement}
+\smallskip
+\centering
+\begin{tabular}{@{}lrrrc@{}}
+\toprule
+ & \multicolumn{2}{c}{Число решений систем $\slin$} & \multicolumn{2}{c}{Обратная схема}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Момент сравнения & Прямое & Обратное & $k$ & $N_1$\\
+\midrule
+Первое достижение порога & $6\,097$ & $6\,787$ & $2$ & $4$\\
+Конец запуска & $14\,244$ & $12\,565$ & $29$ & $58$\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{tinyblock}{Проверка невязок на принятых шагах с параметром $\rho$}
 \compactmath
-При $M=1$ в центре $c$ используем модель из ускоренного тензорного метода CATD
+\[
+ \max\frac{\norm{\rho\nabla F(y)+y-z}}{\norm{y-z}}
+ \approx 0{,}45088 < \tfrac12,\qquad
+ \max\frac{\lambda\norm{\nabla h_k(y)}}{\norm{y-z_k}}
+ \approx 0{,}09989 < \tfrac14 .
+\]
+Первое условие проверено на всех 326 шагах, второе — на 116 шагах обратной схемы.
+\end{tinyblock}
+\raggedright
+При 256 и 320 цифрах счётчики совпали. При 96 цифрах и $P=100$ нарушен допуск.
+\end{frame}
+
+\begin{frame}{\topic{9}}
+\begin{statement}{Кубическая модель в заданном центре \hfill \paperlink{\pointer{9}}}
+\compactmath
+Вернёмся к прямому вложению. На прямой при $M=1$ рассмотрим модель метода CATD
 \[
  m_c(s)=f(c)+f'(c)s+\tfrac12 f''(c)s^2+g(c+s)+\tfrac12|s|^3.
 \]
@@ -163,21 +221,21 @@ $\slin$ обозначает число решений систем.
  \item Разрешены запросы в произвольных точках и использование всех предыдущих ответов.
 \end{itemize}
 \begin{tinyblock}{Вопрос}
-Можно ли гарантировать выполнение всех $T$ условий при $N_1<T$?
+Если начать с решения предыдущей подзадачи, можно ли гарантировать все $T$ условий при $N_1<T$?
 \end{tinyblock}
 \source{\kgd, алгоритм 1 и формула (34) приложения B.}
 \end{frame}
 
-\begin{frame}{\topic{8}}
-\begin{statement}{\paperlink{\pointer{8}}. Два неразличимых входа}
+\begin{frame}{\topic{10}}
+\begin{statement}{\paperlink{\pointer{10}}. Два неразличимых входа}
 \compactmath
 Положим $u_+=\max\{u,0\}$ и зададим
 \[
  f(x)=-\tfrac32x+\tfrac16(x-3)_+^3,\qquad
  g_A(x)=\tfrac12(x-3)_+^2,\qquad g_B(x)=\tfrac12(x-1)_+^2.
 \]
-При $x\le1$ совпадают и значения, и производные $g_A,g_B$.
-Для допустимого шага из центра $c=1$ необходим запрос к $g$ в точке $x>1$.
+При $x\le1$ оба оракула $g$ возвращают $(0,0)$. Из $c=0$ точный шаг одинаков и равен $1$.
+Рассмотрим новый центр $c=1$.
 \end{statement}
 \begin{columns}[c,onlytextwidth]
 \column{.51\textwidth}
@@ -189,7 +247,7 @@ $\slin$ обозначает число решений систем.
 При $s=0{,}8$ допуск равен $0{,}16$, тогда как
 $r_A=-0{,}54$, $r_B=0{,}26$.
 \column{.465\textwidth}
-\centering\textbf{Множества допустимых смещений}\par\medskip
+\centering\textbf{Множества допустимых смещений}\par\smallskip
 \resizebox{\linewidth}{!}{\input{../figures/intervals}}
 \end{columns}
 \begin{tinyblock}{Следствие}
@@ -199,8 +257,8 @@ $r_A=-0{,}54$, $r_B=0{,}26$.
 \end{tinyblock}
 \end{frame}
 
-\begin{frame}{\topic{9}}
-\begin{statement}{Независимый выбор профиля на каждом интервале \hfill \paperlink{\pointer{9}}}
+\begin{frame}{\topic{11}}
+\begin{statement}{Независимый выбор профиля на каждом интервале \hfill \paperlink{\pointer{11}}}
 \compactmath
 Пусть $\dd=4^{-j}$, $c_0=0$, $c_{j+1}=c_j+3\dd$, $D_j=(c_j,c_{j+1})$, $0\le j<T$.
 Для $b\in\{0,1\}^T$ зададим
@@ -227,8 +285,8 @@ $r_A=-0{,}54$, $r_B=0{,}26$.
 \end{tinyblock}
 \end{frame}
 
-\begin{frame}{\topic{10}}
-\begin{statement}{\paperlink{\pointer{10}}. Необходимость и достаточность $T$ запросов}
+\begin{frame}{\topic{12}}
+\begin{statement}{\paperlink{\pointer{12}}. Смещения во всех $T$ центрах}
 Для построенного семейства детерминированному алгоритму необходимо и достаточно $T$
 запросов к $g_b$. Если вероятность ошибки на каждом входе не превосходит $\delta<1/2$,
 то $\mathbb E N_1\ge(1-2\delta)T$.
@@ -252,61 +310,99 @@ $H_1$ & $[\sqrt{17/56},\,\sqrt{17/40}]$ & $1/2$ & $3/5$\\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{\topic{11}}
-\begin{statement}{Общий минимум при фиксированном $T$ \hfill \paperlink{\pointer{11}}}
+\begin{frame}{\topic{13}}
+\begin{statement}{Кубический критерий прямого вложения \hfill \paperlink{\pointer{13}}}
 \compactmath
-Так как $c_T<4$, при $x\ge 5$ имеем $g'_b(x)=1-4^{-2T}$. Для $F_b=f+g_b$ получаем
+Положим $\ell_j=4/\dd$ и заменим $\tfrac12|s|^3$ на $\tfrac13|s|^3+s^2/(2\ell_j)$.
+Для $s=\dd t$, $0<t<3$, получаем
 \[
- F'_b(5+u)=-4^{-2T}+\tfrac12u^2,\quad 0\le u\le1
- \quad\Longrightarrow\quad x^\star=5+\sqrt{2}\,4^{-T}.
+ \left|-1+\tfrac{15}{16}H_{b_j}(t)+t^2+\tfrac t4\right|\le t^2/4 .
 \]
 \end{statement}
-\textbf{Число запросов $(N_2,N_1)$.} При $T=1,2,4$ проверены все векторы $b\in\{0,1\}^T$,
-при $T=8,16$ проверено по одному чередующемуся вектору.
-\par\medskip
-{\centering
+\begin{tinyblock}{Разделяющая точка $t=3/4$}
+\compactmath
+\[
+ \underbrace{-\tfrac14}_{H_0}
+ < -\tfrac{9}{64}\qquad\text{и}\qquad
+ \underbrace{\tfrac{7}{32}}_{H_1} > \tfrac{9}{64}.
+\]
+По монотонности границ невязки для $H_0$ допустимы только $t>3/4$,
+для $H_1$ только $t<3/4$. Запрос при $t=1/2$ по-прежнему различает профили.
+\end{tinyblock}
+\textbf{Вывод.} При заданных центрах и штрафах снова необходимо и достаточно $T$ запросов к $g_b$
+для детерминированной гарантии.
+\end{frame}
+
+\begin{frame}{\topic{14}}
+\begin{statement}{Где заканчиваются различия между функциями \hfill \paperlink{\pointer{14}}}
+\compactmath
+Все интервалы лежат левее $4$. При $x\ge c_T$ каждый профиль уже равен единице.
+\[
+ c_T=4(1-4^{-T})<4,\qquad
+ g'_b(x)=\sum_{j=0}^{T-1}(\Delta_j^2-\Delta_{j+1}^2)=1-4^{-2T}.
+\]
+\end{statement}
+\begin{tinyblock}{Решение уравнения $F_b'(x)=0$ при $x=5+u$, $0\le u\le1$}
+\compactmath
+\[
+ F_b'(5+u)=\underbrace{-1+\tfrac12u^2}_{f'(5+u)}+
+ \underbrace{1-4^{-2T}}_{g'_b(5+u)}
+ \quad\Longrightarrow\quad \boxed{x^\star=5+\sqrt{2}\,4^{-T}}.
+\]
+Производная меняет знак с минуса на плюс. В силу выпуклости это единственный минимум.
+\end{tinyblock}
+\textbf{Следствие.} При фиксированном $T$ все $2^T$ вариантов имеют один минимизатор.
+Для его вычисления достаточно знать $T$ и описание семейства.
+\end{frame}
+
+\begin{frame}{\topic{15}}
+\begin{statement}{Проверка в рациональной арифметике \hfill \paperlink{\pointer{15}}}
+Проверены оба критерия смещения и равенство
+$u^2=-2(f'(5)+g'_b(5))$, где $u=x^\star-5$.
+При $T=1,2,4$ перебраны все векторы $b$, при $T=8,16$ взято по одному чередующемуся вектору.
+\end{statement}
+\smallskip
+\centering
+\textbf{Число обращений $(N_2,N_1)$ на одном входе}\par\smallskip
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Число центров $T$ & 1 & 2 & 4 & 8 & 16 \\ \midrule
-Шаги в заданных центрах & $(1,1)$ & $(2,2)$ & $(4,4)$ & $(8,8)$ & $(16,16)$ \\
-Минимум по $f'(5)$ и $g'_b(5)$ & $(1,1)$ & $(1,1)$ & $(1,1)$ & $(1,1)$ & $(1,1)$ \\
+Число центров $T$ & 1 & 2 & 4 & 8 & 16\\ \midrule
+Смещения во всех центрах & $(1,1)$ & $(2,2)$ & $(4,4)$ & $(8,8)$ & $(16,16)$ \\
+Минимум по производным в $5$ & $(1,1)$ & $(1,1)$ & $(1,1)$ & $(1,1)$ & $(1,1)$ \\
+Минимум по формуле при известном $T$ & $(0,0)$ & $(0,0)$ & $(0,0)$ & $(0,0)$ & $(0,0)$ \\
 \bottomrule
-\end{tabular}\par}
-\begin{tinyblock}{Вывод}
-При известных семействе и $T$ формула даёт минимум без запросов.
-Нижняя оценка $N_1\ge T$ относится к требованию получить все $T$ смещений.
+\end{tabular}
+\par\smallskip
+\begin{tinyblock}{Что проверяет эксперимент}
+В первой строке реализация строит по одной модели $f$ на центр.
+Нижняя оценка относится только к $N_1$. Последняя строка следует из формулы.
+Проверочные запросы исключены.
 \end{tinyblock}
 \end{frame}
 
-\begin{frame}{\topic{12}}
-\textbf{Основные результаты} для выпуклой задачи при $p=2$, $Q=\R^n$, $\psi=0$.
-\par\medskip
-{\renewcommand{\arraystretch}{1.33}
-\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}Yl@{}}
-\toprule
-Требуемый результат & Оценка числа запросов & В статье\\
-\midrule
-Одна точка с $F(y)-F^\star\le\eps$ &
-$N_2=\widetilde O(1+P),\quad N_1=\widetilde O(1+G)$ при выборе порядка вложения &
-\paperlink{Теорема 6.1}\\
-Допустимые шаги в $T$ заданных центрах &
-Ровно $T$ запросов к $g$ для детерминированной гарантии на построенном семействе &
-\paperlink{Теорема 8.2}\\
-\bottomrule
-\end{tabularx}\par}
-\begin{tinyblock}{\paperlink{\pointer{12}}. Связь двух постановок}
-Оценка для заданных центров сохраняется при замене $\tfrac12|s|^3$
-на $\tfrac13|s|^3+s^2/(2\ell_j)$ с $\ell_j=4/\dd$.
-Число предписанных центров $T$ нельзя отождествлять с $N_2$ при минимизации.
+\begin{frame}{\topic{16}}
+\begin{statement}{Одна точка заданной точности \hfill \paperlink{Теорема 6.1}}
+\compactmath
+Для выпуклой задачи при $p=2$, $Q=\R^n$, $\psi=0$ в модели точных оракулов
+выбор порядка вложения даёт одновременно
+\[
+ N_2=\widetilde O(1+P),\qquad N_1=\widetilde O(1+G).
+\]
+\end{statement}
+\begin{tinyblock}{Все смещения в заданных центрах \hfill \paperlink{\pointer{16}}}
+На построенном семействе для детерминированной гарантии требуется ровно $T$ запросов к $g$.
+Число заданных центров $T$ нельзя отождествлять с $N_2$ алгоритма минимизации.
 \end{tinyblock}
-\textbf{Дальнейшие направления}
+\smallskip
+\textbf{Планы на следующий семестр}
 \begin{itemize}
- \item Оценить стоимость обработки произвольного проксимального слагаемого $\psi$.
- \item Исследовать нижние оценки при адаптивном выборе центров.
+\item При фиксированной точности измерить время, число разложений матриц и решений систем
+в разных размерностях.
+\item Исследовать нижние оценки при выборе центров по ответам оракулов.
 \end{itemize}
 \end{frame}
 
-% Резервный слайд. Время на выступление заканчивается после слайда 12.
+% Резерв для вопросов после основного выступления.
 \begin{frame}{Сопоставление с близкими работами}
 \footnotesize
 {\renewcommand{\arraystretch}{1.32}
