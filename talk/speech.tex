@@ -22,17 +22,17 @@
     \entry{start}{#1}–\entry{stop}{#2}\par}
  \ifnum#1=1
    \vspace{2mm}
-   {\sffamily\small План на 9:20, по 4:40 каждому. Михаил ведёт слайды 1–6,
+   {\sffamily\small 9:20, по 4:40 каждому. Михаил ведёт слайды 1–6,
    Андрей Коротченко продолжает со слайда 7. Время указано от начала доклада.
-   Серые подсказки и заголовки вслух не читаются.\par}
+   Серые ремарки не читаются. Слайд 13 оставлен для вопросов.\par}
  \fi}
 \newcommand{\cue}[2]{%
- \vspace{7mm}
+ \vspace{6mm}
  \pdfbookmark[1]{#1. \entry{heading}{#1}}{n#1}%
- {\sffamily\bfseries\color{ocean}#1.\enspace\entry{heading}{#1}\hfill \timing{#1}\par}
+ {\sffamily\bfseries\color{navy}\fontsize{11.6}{14}\selectfont#1.\enspace\entry{heading}{#1}\hfill \timing{#1}\par}
  \vspace{1.2mm}
  {\small\sffamily\color{quiet}#2\par}\vspace{1.5mm}}
-\newcommand{\say}[1]{{\fontsize{15.5}{20}\selectfont #1\par}}
+\newcommand{\say}[1]{{\fontsize{14.8}{18.8}\selectfont #1\par}}
 \begin{document}
 \input{lines}
 \end{document}

@@ -1,0 +1,23 @@
+% § 7.2. При первом достижении порога, schedule=fixed.
+% Координата по горизонтали пропорциональна ln(P/3).
+\begin{tikzpicture}[x=1.14cm,y=0.095cm,font=\scriptsize,line cap=round]
+  \node[anchor=south west,font=\scriptsize\bfseries] at (-0.20,27) {Число решений систем, тыс.};
+  \foreach \y in {0,5,10,15,20,25}{
+    \draw[black!16,thin] (0,\y) -- (3.82,\y);
+    \node[left] at (0,\y) {\y};}
+  \draw[black!55] (0,26.5) -- (0,0) -- (3.88,0);
+  \foreach \x/\lab in {0/3,1.204/10,2.303/30,3.507/100}{
+    \draw[black!55] (\x,0)--(\x,-.6);
+    \node[below] at (\x,-.55) {\lab};}
+  \node[right] at (3.86,0) {$P$};
+  \draw[ocean,line width=.9pt] (0,25.658) -- (1.204,18.898) --
+     (2.303,12.167) -- (3.507,6.097);
+  \foreach \x/\y in {0/25.658,1.204/18.898,2.303/12.167,3.507/6.097}{
+    \fill[ocean] (\x,\y) circle[radius=1.7pt];}
+  \draw[rust,dashed,line width=.9pt] (0,25.658) -- (1.204,.950) --
+     (2.303,2.682) -- (3.507,6.787);
+  \foreach \x/\y in {0/25.658,1.204/.950,2.303/2.682,3.507/6.787}{
+    \draw[rust,thick] (\x,\y) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);}
+  \node[anchor=west,text=ocean,fill=white,inner sep=1pt] at (1.89,19) {Прямое};
+  \node[anchor=west,text=rust,fill=white,inner sep=1pt] at (1.05,5.6) {Выбор схемы};
+\end{tikzpicture}

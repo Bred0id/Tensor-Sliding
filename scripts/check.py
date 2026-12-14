@@ -1,6 +1,7 @@
 """Проверка собранного комплекта по тексту PDF, программе и таблице эксперимента."""
 
 import csv
+import math
 import re
 import subprocess
 import sys
@@ -50,7 +51,9 @@ lines = (ROOT / "talk/lines.tex").read_text(encoding="utf-8")
 slots = [re.findall(r"\{([^{}]+)\}", row) for row in program.splitlines() if row.startswith(r"\slot")]
 cues = re.findall(r"\\cue\{(\d+)\}", lines)
 words = re.findall(r"\\say\{([^{}]+)\}", lines)
-require(len(slides) == len(slots) == len(cues) == len(words) == 12, "Разошлись слайды и реплики")
+require(len(slides) - 1 == len(slots) == len(cues) == len(words) == 12, "Разошлись слайды и реплики")
+for phrase in ("Сопоставление с близкими работами", "Монтейру", "Двуреченский", "Ковалёв", "Иванова", "Настоящая работа"):
+    require(compact(phrase) in slides[-1], f"Слайд сравнения: отсутствует {phrase}")
 require(len(speech) == 4, "Текст должен занимать по две страницы на докладчика")
 counts, durations, last = [0, 0], [0, 0], 0
 for i, ((n, author, start, stop, title, ref), cue, text) in enumerate(zip(slots, cues, words)):
@@ -65,7 +68,7 @@ for i, ((n, author, start, stop, title, ref), cue, text) in enumerate(zip(slots,
     if i:
         require(compact(ref) in slides[i], f"Проверьте ссылку слайда {n} на статью")
     require(compact(text) in page and compact(start + stop) in page, f"Реплика или время {n}")
-    count = len(re.findall(r"[А-Яа-яЁё]+", text))
+    count = len(re.findall(r"[A-Za-zА-Яа-яЁё]+|[0-9]+", text))
     require(count * 60 / 80 + 4 <= b - a, f"Мало времени на слайд {n} при 80 словах в минуту")
     counts[who] += count
     durations[who] += b - a
@@ -74,14 +77,26 @@ require(durations == [280, 280] and last <= 600, "Проверьте хроно�
 require(max(counts) <= 1.05 * min(counts), "Слишком различаются объёмы реплик")
 
 with (ROOT / "experiments/results.csv").open(encoding="utf-8") as src:
-    obs = {row["branch"]: row for row in csv.DictReader(src)
-           if row["P"] == "100" and row["schedule"] == "fixed" and row["first"] == "1"}
+    first = [row for row in csv.DictReader(src) if row["schedule"] == "fixed" and row["first"] == "1"]
+obs = {row["branch"]: row for row in first if row["P"] == "100"}
 for key, name in (("direct", "Прямое"), ("reverse", "Обратное")):
     row = obs[key]
     numbers = "".join(row[k] for k in ("k", "n2", "n1", "systems"))
     require(compact(name) + numbers in slides[5], f"Слайд 6 не совпадает с CSV для {key}")
 
-print(f"Проверено страниц: статья {len(article)}, слайды {len(slides)}, текст {len(speech)}")
+# Две ломаные на слайде 6. Абсциссы равны log(P/3), ординаты заданы в тысячах.
+chart = (ROOT / "talk/systems.tex").read_text(encoding="utf-8")
+curves = re.findall(r"\\draw\[(?:ocean|rust),[^]]*line width=[^]]+\]([^;]+);", chart)
+require(len(curves) == 2, "Проверить линии графика на слайде 6")
+for curve, method in zip(curves, ("baseline", "switch")):
+    coords = re.findall(r"\(([\d.]+),([\d.]+)\)", curve)
+    data = sorted((int(r["P"]), int(r["systems"])) for r in first if r["method"] == method)
+    require(len(coords) == len(data) == 4, f"Проверить число точек для {method}")
+    for (x, y), (scale, systems) in zip(coords, data):
+        require(abs(float(x) - math.log(scale / 3)) < 0.00051 and round(float(y) * 1000) == systems,
+                f"Слайд 6 не совпадает с CSV при P={scale}, метод {method}")
+
+print(f"Проверено страниц: статья {len(article)}, слайды {len(slides)-1} и один резервный, текст {len(speech)}")
 for name, count, duration in zip(speakers, counts, durations):
     print(f"{name} — слов в тексте {count}, {duration // 60}:{duration % 60:02d}")
 print(f"Запас до 10 минут — {600-last} с. Длительность рассчитана, фактическая речь не измерялась.")

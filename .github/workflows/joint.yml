@@ -28,13 +28,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Установить XeLaTeX и шрифты
+      - name: Установить pdfLaTeX, XeLaTeX и шрифты
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
             texlive-xetex texlive-lang-cyrillic texlive-fonts-recommended \
             texlive-latex-extra texlive-pictures fonts-liberation fonts-lmodern \
-            fonts-dejavu-core lmodern poppler-utils
+            cm-super fonts-dejavu-core lmodern poppler-utils
       - name: Повторить эксперименты, собрать PDF и сверить доклад со статьёй
         run: OUT="$RUNNER_TEMP/joint" bash scripts/build.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

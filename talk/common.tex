@@ -1,6 +1,6 @@
 % Общие обозначения и порядок выступления.
 \input{../figures/colors}
-\definecolor{navy}{HTML}{112E51}
+\definecolor{navy}{HTML}{242575}
 \newcommand{\slot}[6]{%
   \expandafter\def\csname who#1\endcsname{#2}%
   \expandafter\def\csname start#1\endcsname{#3}%
@@ -10,7 +10,6 @@
 \newcommand{\entry}[2]{\csname #1#2\endcsname}
 \input{program}
 \newcommand{\jointtitle}{\entry{heading}{1}}
-\newcommand{\jointsubtitle}{Минимизация суммы и кубические шаги в заданных центрах}
+\newcommand{\jointsubtitle}{Разделение оракульной сложности и нижняя оценка для заданных центров}
 \newcommand{\speaker}[1]{\entry{who}{#1}}
 \newcommand{\timing}[1]{\entry{start}{#1}–\entry{stop}{#1}}
-\newcommand{\markword}[1]{\textcolor{ocean}{\textbf{#1}}}

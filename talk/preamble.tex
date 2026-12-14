@@ -1,0 +1,41 @@
+% Оформление из tensor_beamer_style.zip, формат демонстрационной презентации 16:9.
+\documentclass[10pt,aspectratio=169,usepdftitle=false]{beamer}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{amsmath,amssymb,mathtools,booktabs,tabularx,ragged2e}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{CNU_pdflatex}
+\input{common}
+
+% В исходном стиле нижняя полоса нарисована поверх слайда.
+% Оставляем под неё место и на страницах с графиками.
+\addtobeamertemplate{footline}{\vspace{0.50cm}}{}
+\setbeamertemplate{navigation symbols}{}
+\newenvironment{statement}[1]{\begin{block}{#1}\justifying}{\end{block}}
+\newenvironment{tinyblock}[1]{\begin{exampleblock}{#1}\justifying}{\end{exampleblock}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\slin}{S_{\mathrm{lin}}}
+\newcommand{\dd}{\Delta_j}
+\newcommand{\topic}[1]{\entry{heading}{#1}}
+\newcommand{\pointer}[1]{\entry{paperref}{#1}}
+\newcommand{\currentauthor}{%
+  \ifnum\value{framenumber}>12 М. Ходырев, А. Коротченко\else
+  \ifnum\value{framenumber}<7 \speaker{1}\else \speaker{7}\fi\fi}
+\newcommand{\paperlink}[1]{\href{https://github.com/Bred0id/Tensor-Sliding/blob/main/TensorSliding-paper.pdf}{#1}}
+\newcommand{\source}[1]{\par\smallskip{\scriptsize\color{black!80}#1\par}}
+\newcommand{\kgd}{\href{https://arxiv.org/abs/2002.01004}{Камзолов, Гасников, Двуреченский (2020)}}
+\newcommand{\msource}{\href{https://doi.org/10.1137/110833786}{Монтейру, Свайтер (2013)}}
+\newcommand{\kgsource}{\href{https://arxiv.org/abs/2205.09647}{Ковалёв, Гасников (2022)}}
+\newcommand{\isource}{\href{https://doi.org/10.1007/s10957-022-02038-7}{Иванова и др. (2022)}}
+\newcommand{\compactmath}{%
+  \setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}%
+  \setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{3pt}}
+\renewcommand{\arraystretch}{1.12}
+% Одни и те же кривые в статье и в докладе.
+\colorlet{ocean}{CNU}
+\definecolor{rust}{RGB}{177,66,29}
