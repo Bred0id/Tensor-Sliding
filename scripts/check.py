@@ -55,13 +55,23 @@ program = (ROOT / "talk/program.tex").read_text(encoding="utf-8")
 lines = (ROOT / "talk/lines.tex").read_text(encoding="utf-8")
 slots = [re.findall(r"\{([^{}]+)\}", row) for row in program.splitlines() if row.startswith(r"\slot")]
 cues = re.findall(r"\\cue\{(\d+)\}", lines)
-words = re.findall(r"\\say\{([^{}]+)\}", lines)
-require(len(slides) - 1 == len(slots) == len(cues) == len(words) == 12, "Разошлись слайды и реплики")
+# У каждого слайда основная речь может прерываться необязательным пояснением.
+# Серые ремарки не читаются. Время проверяется для самого длинного варианта.
+sections = re.split(r"\\cue\{\d+\}", lines)[1:]
+speeches = [re.findall(r"\\(say|analogy)\{([^{}]+)\}", part) for part in sections]
+require(sum(map(len, speeches)) == lines.count(r"\say{") + lines.count(r"\analogy{"),
+        "Не все реплики и аналогии удалось прочитать")
+def word_count(text):
+    return len(re.findall(r"[A-Za-zА-Яа-яЁё]+|[0-9]+", text))
+
+require(len(slides) - 1 == len(slots) == len(cues) == len(speeches) == 12, "Разошлись слайды и реплики")
 for phrase in ("Сопоставление с близкими работами", "Монтейру", "Двуреченский", "Ковалёв", "Иванова", "Настоящая работа"):
     require(compact(phrase) in slides[-1], f"Слайд сравнения: отсутствует {phrase}. Извлечено: {reading_order[-1]}")
 require(len(speech) == 4, "Текст должен занимать по две страницы на докладчика")
-counts, durations, last = [0, 0], [0, 0], 0
-for i, ((n, author, start, stop, title, ref), cue, text) in enumerate(zip(slots, cues, words)):
+counts, extras, durations, last = [0, 0], [0, 0], [0, 0], 0
+for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots, cues, speeches)):
+    require(any(tag == "say" for tag, _ in parts), f"Пропущена речь для слайда {n}")
+    text = " ".join(phrase for tag, phrase in parts)
     who = i // 6
     a, b = seconds(start), seconds(stop)
     require(n == cue == str(i + 1) and author == speakers[who], f"Порядок выступления у {n}")
@@ -73,9 +83,11 @@ for i, ((n, author, start, stop, title, ref), cue, text) in enumerate(zip(slots,
     if i:
         require(compact(ref) in slides[i], f"Проверьте ссылку слайда {n} на статью")
     require(compact(text) in page and compact(start + stop) in page, f"Реплика или время {n}")
-    count = len(re.findall(r"[A-Za-zА-Яа-яЁё]+|[0-9]+", text))
+    count = word_count(text)
+    extra = sum(word_count(phrase) for tag, phrase in parts if tag == "analogy")
     require(count * 60 / 80 + 4 <= b - a, f"Мало времени на слайд {n} при 80 словах в минуту")
-    counts[who] += count
+    counts[who] += count - extra
+    extras[who] += extra
     durations[who] += b - a
 
 require(durations == [280, 280] and last <= 600, "Проверьте хронометраж обоих блоков")
@@ -102,6 +114,7 @@ for curve, method in zip(curves, ("baseline", "switch")):
                 f"Слайд 6 не совпадает с CSV при P={scale}, метод {method}")
 
 print(f"Проверено страниц: статья {len(article)}, слайды {len(slides)-1} и один резервный, текст {len(speech)}")
-for name, count, duration in zip(speakers, counts, durations):
-    print(f"{name} — слов в тексте {count}, {duration // 60}:{duration % 60:02d}")
+for name, count, optional, duration in zip(speakers, counts, extras, durations):
+    print(f"{name} — основной текст {count}, с аналогиями {count + optional} слов, "
+          f"{duration // 60}:{duration % 60:02d}")
 print(f"Запас до 10 минут — {600-last} с. Длительность рассчитана, фактическая речь не измерялась.")
