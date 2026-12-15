@@ -2,7 +2,7 @@
 
 **Михаил Ходырев и Андрей Коротченко** · ФПМИ МФТИ · Математический практикум, 2026
 
-Научный руководитель Евсей Романович Обжерин
+Научный руководитель Евсей Обжерин
 
 [Статья](TensorSliding-paper.pdf) · [Презентация](TensorSliding.pdf) · [Текст выступления](TensorSliding-speech.pdf) · [Проверка сборки](https://github.com/Bred0id/Tensor-Sliding/actions/workflows/joint.yml)
 
