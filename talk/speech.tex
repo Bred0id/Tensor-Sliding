@@ -24,9 +24,13 @@
    \vspace{2mm}
    {\sffamily\small План на 16 минут. Слайды 1–8 ведёт Михаил Ходырев,
    9–16 — Андрей Коротченко. Слайд 17 оставлен для вопросов.
-   Серые подсказки вслух не читаются.
-   \textcolor{ocean}{Пояснения в скобках можно пропустить. Время на них учтено.}\par}
+   Подсказки и \textcolor{ocean}{ссылки на источники} вслух не читаются.
+   Пояснения в скобках можно пропустить. Время на них учтено.\par}
  \fi}
+\newcommand{\litlink}[2]{\href{#1}{\textcolor{ocean}{#2}}}
+\newcommand{\kgpaper}[2]{\litlink{https://arxiv.org/pdf/2205.09647\#page=#1}{#2}}
+\newcommand{\kgdpaper}[2]{\litlink{https://arxiv.org/pdf/2002.01004\#page=#1}{#2}}
+\newcommand{\mspaper}[2]{\litlink{https://bpb-us-w2.wpmucdn.com/sites.gatech.edu/dist/0/1467/files/2021/02/prox-accel7.pdf\#page=#1}{#2}}
 \newcommand{\cue}[2]{%
  \vspace{6mm}
  \pdfbookmark[1]{#1. \entry{heading}{#1}}{n#1}%
