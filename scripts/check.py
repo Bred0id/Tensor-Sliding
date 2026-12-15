@@ -68,11 +68,39 @@ require(sum(map(len, speeches)) + len(extra_slide) ==
 
 
 def word_count(text):
+    # Даты и формулу из заглавия Нестерова произносим целиком.
+    for symbol, spoken in (("1983", "тысяча девятьсот восемьдесят третьего"),
+                           ("2006", "две тысячи шестого"), ("2009", "две тысячи девятого"),
+                           ("2013", "две тысячи тринадцатого"), ("2020", "две тысячи двадцатого"),
+                           ("2022", "две тысячи двадцать второго"),
+                           ("$O(1/k^2)$", "о большое от единицы на ка в квадрате")):
+        text = text.replace(symbol, spoken)
     return len(re.findall(r"[A-Za-zА-Яа-яЁё]+|[0-9]+", text))
 
+
 require(len(slides) - 1 == len(slots) == len(cues) == len(speeches) == 16, "Разошлись слайды и реплики")
-for phrase in ("Сопоставление с близкими работами", "Монтейру", "Двуреченский", "Ковалёв", "Иванова", "Настоящая работа"):
+for phrase in ("Известные методы и вклад работы", "Тензорный слайдинг", "Два требования к результату"):
     require(compact(phrase) in slides[-1], f"Слайд сравнения: отсутствует {phrase}. Извлечено: {reading_order[-1]}")
+
+# Во время показа на экране видны только отсылки к нашей статье.
+# Полные названия источников должны звучать в репликах, а не только в сносках.
+screen = "".join(slides)
+urls = subprocess.check_output(["pdfinfo", "-url", str(PDF / "slides.pdf")], encoding="utf-8")
+for url in re.findall(r"https?://\S+", urls):
+    require(url.endswith("/Tensor-Sliding/blob/main/TensorSliding-paper.pdf"),
+            f"Проверьте внешнюю ссылку в презентации: {url}")
+for number, surname, year, title in (
+        (3, "Ковалёва", "2022", "The First Optimal Acceleration of High-Order Methods"),
+        (3, "Нестерова", "1983", "Метод решения задачи выпуклого программирования"),
+        (3, "Камзолова", "2020", "On the Optimal Combination of Tensor Optimization Methods"),
+        (4, "Монтейру", "2013", "An Accelerated Hybrid Proximal Extragradient Method"),
+        (5, "Поляка", "2006", "Cubic regularization of Newton method"),
+        (6, "Иванова", "2022", "Oracle Complexity Separation in Convex Optimization"),
+        (7, "Бека", "2009", "A Fast Iterative Shrinkage-Thresholding Algorithm")):
+    spoken = compact(" ".join(t for tag, t in speeches[number - 1] if tag == "say"))
+    require(all(compact(s) in spoken for s in (surname, year, title)),
+            f"Проверьте устную ссылку на работу «{title}» в репликах к слайду {number}")
+    require(compact(title) not in screen, f"Название работы осталось на слайде: {title}")
 require(len(speech) == 4, "Для каждого докладчика нужны две страницы по четыре слайда")
 for index, page in enumerate(speech):
     first = 4 * index + 1
@@ -107,7 +135,9 @@ for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots
             f"Реплика, подсказка или время на слайде {n}")
     count = word_count(text)
     extra = sum(word_count(phrase) for tag, phrase in parts if tag == "analogy")
-    require(count * 60 / 100 + 5 <= b - a, f"Мало времени на слайд {n} при 100 словах в минуту и паузе 5 с")
+    english = sum(word_count(t) for t in re.findall(r"«([A-Za-z][^»]*)»", text))
+    needed = (count - english) * 60 / 100 + english * 60 / 80 + 5
+    require(needed <= b - a, f"Слайд {n} занимает {needed:.1f} с, включая чтение названий и паузу 5 с")
     counts[who] += count - extra
     extras[who] += extra
     durations[who] += b - a
@@ -163,5 +193,5 @@ print(f"Проверено страниц: статья {len(article)}, слай
 for name, count, optional, duration in zip(speakers, counts, extras, durations):
     print(f"{name} — основной текст {count}, с аналогиями {count + optional} слов, "
           f"{duration // 60}:{duration % 60:02d}")
-print(f"Всего {last // 60}:{last % 60:02d}. Расчёт при 100 словах в минуту "
-      "с паузами от 5 с на слайд. Фактическая речь не измерялась.")
+print(f"Всего {last // 60}:{last % 60:02d}. Расчёт при 100 словах в минуту для речи "
+      "и 80 для английских названий с паузами от 5 с на слайд. Фактическая речь не измерялась.")
