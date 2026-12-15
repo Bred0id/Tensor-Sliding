@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Установить pdfLaTeX, XeLaTeX и шрифты
@@ -37,7 +37,7 @@ jobs:
             cm-super fonts-dejavu-core lmodern poppler-utils
       - name: Повторить эксперименты, собрать PDF и сверить доклад со статьёй
         run: OUT="$RUNNER_TEMP/joint" bash scripts/build.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: joint-pdf
           path: ${{ runner.temp }}/joint/*.pdf
@@ -52,17 +52,49 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: joint-pdf
           path: ${{ runner.temp }}/joint
+      - name: Отобрать PDF с изменёнными исходниками
+        shell: python
+        run: |
+          import os, re, shutil, subprocess
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(["git", *args]).strip()
+
+          def slide_program(ref):
+              # Время начала и конца реплик печатается только в речи.
+              data = git("show", ref + ":talk/program.tex")
+              return re.sub(rb"\{\d+:\d\d\}\{\d+:\d\d\}", b"", data)
+
+          # Сравниваем с последней публикацией каждого PDF, включая пропущенные запуски.
+          # Изменение даты сборки само по себе не должно заменять готовый документ.
+          shared = ["talk/common.tex", "talk/program.tex", "figures/colors.tex"]
+          sources = {
+              "TensorSliding-paper.pdf": ["paper/", "figures/"],
+              "TensorSliding.pdf": ["talk/", "figures/", ":(exclude)talk/speech.tex", ":(exclude)talk/lines.tex"],
+              "TensorSliding-speech.pdf": [*shared, "talk/speech.tex", "talk/lines.tex"],
+          }
+          for pdf, paths in sources.items():
+              last = git("log", "-1", "--format=%H", "--", pdf).decode()
+              if last and Path(pdf).is_file():
+                  changed = git("diff", "--no-renames", "--name-only", last, "HEAD", "--", *paths)
+                  if pdf == "TensorSliding.pdf" and changed == b"talk/program.tex":
+                      if slide_program(last) == slide_program("HEAD"):
+                          changed = b""
+                  if not changed:
+                      print(f"{pdf} оставлен без изменений")
+                      continue
+              shutil.copyfile(Path(os.environ["RUNNER_TEMP"]) / "joint" / pdf, pdf)
+              git("add", "--", pdf)
       - name: Опубликовать проверенные файлы в main
         run: |
-          for pdf in TensorSliding.pdf TensorSliding-paper.pdf TensorSliding-speech.pdf; do
-            cp "$RUNNER_TEMP/joint/$pdf" "$pdf"
-            git add -- "$pdf"
-          done
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
