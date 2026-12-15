@@ -55,12 +55,18 @@ program = (ROOT / "talk/program.tex").read_text(encoding="utf-8")
 lines = (ROOT / "talk/lines.tex").read_text(encoding="utf-8")
 slots = [re.findall(r"\{([^{}]+)\}", row) for row in program.splitlines() if row.startswith(r"\slot")]
 cues = re.findall(r"\\cue\{(\d+)\}", lines)
-# У каждого слайда основная речь может прерываться необязательным пояснением.
-# Серые ремарки не читаются. Время проверяется для самого длинного варианта.
-sections = re.split(r"\\cue\{\d+\}", lines)[1:]
-speeches = [re.findall(r"\\(say|analogy)\{([^{}]+)\}", part) for part in sections]
-require(sum(map(len, speeches)) == lines.count(r"\say{") + lines.count(r"\analogy{"),
-        "Не все реплики и аналогии удалось прочитать")
+# Реплики и ремарки сверяем с PDF в порядке чтения. В хронометраж входят
+# только реплики и необязательное пояснение. В формулах возможны индексы в скобках.
+main_speech, _, reserve = lines.partition(r"\begin{reserve}")
+sections = re.split(r"\\cue\{\d+\}", main_speech)[1:]
+fragment = re.compile(r"\\(say|analogy|point)\{((?:[^{}]|\{[^{}]*\})+)\}")
+speeches = [fragment.findall(part) for part in sections]
+extra_slide = fragment.findall(reserve)
+require(sum(map(len, speeches)) + len(extra_slide) ==
+        sum(lines.count("\\" + tag + "{") for tag in ("say", "analogy", "point")),
+        "Не все реплики и подсказки удалось прочитать")
+
+
 def word_count(text):
     return len(re.findall(r"[A-Za-zА-Яа-яЁё]+|[0-9]+", text))
 
@@ -73,11 +79,20 @@ for index, page in enumerate(speech):
     last_slide = first + 3
     headline = speakers[index // 2] + f" Слайды {first}–{last_slide}"
     require(compact(headline) in page, f"Неверная шапка на странице {index + 1} текста")
-require(compact("Слайд 17") in speech[-1], "Нет подсказки к резервному слайду")
+    require(compact("Источники по слайдам") in page, f"Пропущены источники на странице {index + 1}")
+require(compact("Слайд 17") in speech[-1] and extra_slide and
+        compact(" ".join(phrase for _, phrase in extra_slide)) in speech[-1],
+        "Проверьте подсказки и ответ для резервного слайда")
+for n, parts in enumerate([*speeches, extra_slide], 1):
+    require(any(tag == "point" for tag, _ in parts), f"Нет подсказок для слайда {n}")
+    require(all(j > 0 and parts[j - 1][0] == "say" for j, (tag, _) in enumerate(parts) if tag == "point"),
+            f"Подсказка должна следовать за репликой на слайде {n}")
+
 counts, extras, durations, last = [0, 0], [0, 0], [0, 0], 0
 for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots, cues, speeches)):
     require(any(tag == "say" for tag, _ in parts), f"Пропущена речь для слайда {n}")
-    text = " ".join(phrase for tag, phrase in parts)
+    printed = " ".join(phrase for _, phrase in parts)
+    text = " ".join(phrase for tag, phrase in parts if tag != "point")
     who = i // 8
     a, b = seconds(start), seconds(stop)
     require(n == cue == str(i + 1) and author == speakers[who], f"Порядок выступления у {n}")
@@ -88,8 +103,8 @@ for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots
         require(compact(phrase) in slides[i] and compact(phrase) in page, f"Подпись {n}: {phrase}. Извлечено: {reading_order[i]}")
     if i:
         require(compact(ref) in slides[i], f"Проверьте ссылку слайда {n} на статью")
-    require(compact(text) in page and compact(title + start + stop) in page,
-            f"Реплика или время на слайде {n}")
+    require(compact(printed) in page and compact(title + start + stop) in page,
+            f"Реплика, подсказка или время на слайде {n}")
     count = word_count(text)
     extra = sum(word_count(phrase) for tag, phrase in parts if tag == "analogy")
     require(count * 60 / 100 + 5 <= b - a, f"Мало времени на слайд {n} при 100 словах в минуту и паузе 5 с")

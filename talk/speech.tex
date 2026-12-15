@@ -15,6 +15,23 @@
 \newcommand{\kgpaper}[2]{\litlink{https://arxiv.org/pdf/2205.09647\#page=#1}{#2}}
 \newcommand{\kgdpaper}[2]{\litlink{https://arxiv.org/pdf/2002.01004\#page=#1}{#2}}
 \newcommand{\mspaper}[2]{\litlink{https://bpb-us-w2.wpmucdn.com/sites.gatech.edu/dist/0/1467/files/2021/02/prox-accel7.pdf\#page=#1}{#2}}
+% Общая библиография для страниц доклада. Номера формул относятся к версиям по ссылкам.
+\newcommand{\paperKG}{D.~Kovalev, A.~Gasnikov (2022).
+ \kgpaper{1}{The First Optimal Acceleration of High-Order Methods in Smooth Convex Optimization}.}
+\newcommand{\paperN}{Ю.~Е.~Нестеров (1983).
+ \litlink{https://www.mathnet.ru/rus/dan46009}{Метод решения задачи выпуклого программирования со скоростью сходимости $O(1/k^2)$}.}
+\newcommand{\paperKGD}{D.~Kamzolov, A.~Gasnikov, P.~Dvurechensky (2020).
+ \kgdpaper{1}{On the Optimal Combination of Tensor Optimization Methods}.}
+\newcommand{\paperMS}{R.~D.~C.~Monteiro, B.~F.~Svaiter (2013).
+ \litlink{https://doi.org/10.1137/110833786}{An Accelerated Hybrid Proximal Extragradient Method for Convex Optimization and Its Implications to Second-Order Methods}.}
+\newcommand{\paperNP}{Y.~Nesterov, B.~T.~Polyak (2006).
+ \litlink{https://doi.org/10.1007/s10107-006-0706-8}{Cubic regularization of Newton method and its global performance}.}
+\newcommand{\paperI}{A.~Ivanova, P.~Dvurechensky, E.~Vorontsova, D.~Pasechnyuk, A.~Gasnikov, D.~Dvinskikh, A.~Tyurin (2022).
+ \litlink{https://doi.org/10.1007/s10957-022-02038-7}{Oracle Complexity Separation in Convex Optimization}.}
+\newcommand{\ivanAssumption}{\litlink{https://arxiv.org/pdf/2002.02706\#page=7}{Предположение~4 в препринте}.}
+\newcommand{\paperBT}{A.~Beck, M.~Teboulle (2009).
+ \litlink{https://doi.org/10.1137/080716542}{A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems}.}
+
 \setlength{\parindent}{0pt}
 \pagestyle{fancy}
 \fancyhf{}
@@ -28,20 +45,33 @@
  {\sffamily\color{navy}\fontsize{15}{18}\selectfont\bfseries\speaker{#1}\hfill
    {\fontsize{11}{14}\selectfont Слайды #1–#2\qquad\entry{start}{#1}–\entry{stop}{#2}}\par}
  \vspace{1.5mm}{\color{navy}\hrule height .7pt}
- \ifnum#1=1\vspace{1.2mm}{\noteformat
- Серым даны подсказки к слайдам. \textcolor{ocean}{Ссылки на статьи} открываются по щелчку.\par}\fi}
-\newcommand{\cue}[2]{%
- \par\vskip 2.4mm plus 1fil
+ \ifnum#1=1\vspace{1mm}{\noteformat
+ \textcolor{rust}{\textit{[Подсказка]}} После предыдущей фразы покажите указанное место на слайде. Саму подсказку не читайте.\par}\fi}
+\newcommand{\cue}[1]{%
+ \par\vskip 1.7mm plus 1fil
  \pdfbookmark[1]{#1. \entry{heading}{#1}}{n#1}%
  {\sffamily\bfseries\color{navy}\fontsize{12}{14.3}\selectfont
   #1.\enspace\entry{heading}{#1}\hfill{\color{ocean}\fontsize{10}{12}\selectfont\timing{#1}}\par}
- \nobreak\vspace{.65mm}{\noteformat #2\par}\nobreak\vspace{.6mm}}
-\newcommand{\say}[1]{\par\vspace{.75mm}{\fontsize{11.6}{14.1}\selectfont #1\par}}
-\newcommand{\analogy}[1]{\par\nobreak\vspace{.6mm}{\fontsize{11.2}{13.8}\selectfont\itshape\color{ocean}(#1)\par}}
-\newcommand{\reserve}[1]{\par\vskip 2mm plus .5fil
- {\color{grid}\hrule height .6pt}\vspace{1mm}
+ \nobreak\vspace{.6mm}}
+% Между абзацами — пустая строка. Метки стоят после реплики, к которой относятся.
+\newcommand{\say}[1]{#1}
+\newcommand{\point}[1]{\unskip\hspace{.28em}{\color{rust}\itshape\fontsize{10.3}{12}\selectfont [#1]}}
+\newcommand{\analogy}[1]{{\itshape\color{quiet}(#1)}}
+\newenvironment{reserve}{\par\vskip 1.4mm plus .5fil
  \pdfbookmark[1]{17. Сопоставление с близкими работами}{n17}%
- {\noteformat\textcolor{navy}{\textbf{Слайд 17. Если спросят о вкладе авторов.}}\enspace #1\par}}
+ \noteformat\textcolor{navy}{\textbf{Слайд 17. Если спросят о вкладе авторов.}}\enspace\ignorespaces}{\par}
+\newenvironment{sources}{%
+ \par\vskip 2mm plus 1.3fil
+ {\color{grid}\hrule height .6pt}\vspace{.6mm}
+ \setlength{\parskip}{.7pt}\fontsize{8.8}{10.1}\selectfont\color{quiet}
+ {\sffamily\bfseries\color{navy}Источники по слайдам}\hfill
+ {\sffamily\fontsize{8.2}{10}\selectfont\color{ocean}Ссылки на статьи выделены цветом}\par
+}{\par}
+\newcommand{\src}[2]{%
+ \par\hangindent=16mm\hangafter=1
+ \makebox[16mm][l]{\sffamily\bfseries\color{navy}#1}#2\par}
 \begin{document}
+\fontsize{11.25}{13.4}\selectfont
+\setlength{\parskip}{1.2pt}
 \input{lines}
 \end{document}
