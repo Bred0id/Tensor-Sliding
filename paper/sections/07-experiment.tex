@@ -9,8 +9,7 @@
 может меняться внутри подзадачи. В обратной схеме $J=h_k$ с одним
 сохранённым наклоном $b_k$ на весь внутренний вызов.
 
-\medskip\noindent\textbf{Алгоритм 1. Выбор вложения и внешние шаги}
-\begin{small}
+\begin{paperalgorithm}{1}{Выбор вложения и внешние шаги}
 \begin{tabbing}
 \hspace{1.5em}\=\hspace{1.5em}\=\kill
 \textbf{если} $G>P$ \textbf{то}\\
@@ -31,10 +30,9 @@ $z\gets(Ay+av)/(A+a)$,\quad $A\gets A+a$\\
 \> $v\gets v-a(\nabla f(y)+\nabla g(y))$\\
 \textbf{вернуть} $y$
 \end{tabbing}
-\end{small}
+\end{paperalgorithm}
 
-\medskip\noindent\textbf{Алгоритм 2. Общая стадия $\mathsf{Stage}(J,w,\xi,m)$}
-\begin{small}
+\begin{paperalgorithm}{2}{Общая стадия $\mathsf{Stage}(J,w,\xi,m)$}
 \begin{tabbing}
 \hspace{1.5em}\=\kill
 $S\gets0$,\quad $u,v\gets w$\\
@@ -46,7 +44,7 @@ $S\gets S+\omega$,\quad $\ell\gets\omega^2/S$\\
 $v\gets v-\omega\nabla J(u)$\\
 \textbf{вернуть} $u$ и сохранённый $\nabla J(u)$
 \end{tabbing}
-\end{small}
+\end{paperalgorithm}
 
 В каждой подзадаче полный запрос в текущей точке $x$ задаёт модель $f$.
 Для сдвигов $\tau=(17/16)^j/(32\ell)$ сначала обеспечиваем

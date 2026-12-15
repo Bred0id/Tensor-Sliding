@@ -1,0 +1,93 @@
+% Геометрия и типографика рукописи. Размеры полей заданы в пунктах PDF.
+\usepackage[letterpaper,left=55.4bp,textwidth=486bp,top=72bp,
+  textheight=648bp,headheight=14pt,headsep=13.95bp,footskip=18pt]{geometry}
+\setlength{\columnsep}{18bp}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{17pt}
+\setlength{\textfloatsep}{13pt plus 2pt minus 3pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{0pt}
+\setlength{\skip\footins}{10pt}
+\clubpenalty=7000
+\widowpenalty=7000
+\emergencystretch=3em
+\pretolerance=100
+\tolerance=1600
+\raggedbottom
+\frenchspacing
+
+\makeatletter
+\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\enspace}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-11pt plus -3pt minus -2pt}{3pt plus 1pt}%
+  {\normalfont\large\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-9pt plus -2pt minus -2pt}{2pt plus 1pt}%
+  {\normalfont\normalsize\bfseries\raggedright}}
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}{\z@}%
+  {6pt plus 2pt minus 2pt}{-1em}{\normalfont\normalsize\bfseries}}
+\newcommand{\ps@paper}{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{%
+    \hfil\normalfont\small\bfseries\shorttitle\hfil}%
+    \vskip 2.35pt\hrule height 1pt}}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\hfil\normalfont\normalsize\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+
+% В образце номера стоят на общей сетке, в том числе у рисунков и формул.
+\newcount\paperline
+\newcount\paperlastline
+\AddToHook{shipout/background}{%
+  \put(40.5bp,-76.5bp){\normalfont\normalsize\color{black!30}%
+    \vtop{\offinterlineskip
+    \paperlastline=\numexpr55*\value{page}\relax
+    \paperline=\numexpr\paperlastline-55\relax
+    \loop
+      \hbox to 0pt{\hss\strut
+        \ifnum\paperline<100 0\fi\ifnum\paperline<10 0\fi\number\paperline}%
+      \advance\paperline by 1
+    \ifnum\paperline<\paperlastline\repeat
+  }}}
+
+\newcommand{\papertitle}[2]{%
+  \twocolumn[{%
+    \centering
+    \hrule height 1pt
+    \vskip 18pt
+    {\fontsize{14.4}{18}\selectfont\bfseries #1\par}%
+    \vskip 16pt
+    \hrule height 1pt
+    \vskip 21pt
+    {\normalsize\bfseries #2\par}%
+    \vskip 23pt
+  }]%
+  \thispagestyle{plain}}
+\newenvironment{paperabstract}{%
+  \begingroup
+  {\centering\large\bfseries Аннотация\par}%
+  \vskip 4pt
+  \leftskip=20bp\rightskip=20bp\relax
+  \noindent\ignorespaces
+}{\par\endgroup\vskip 3pt}
+
+% Короткие алгоритмы набираются целиком между линейками.
+\newenvironment{paperalgorithm}[2]{%
+  \par\addvspace{9pt}\noindent
+  \begin{minipage}{\linewidth}%
+  \small\setlength{\topsep}{3pt}\setlength{\partopsep}{0pt}%
+  \hrule height .8pt\vskip 3pt
+  \textbf{Алгоритм #1}\enspace #2\par
+  \vskip 3pt\hrule height .4pt
+}{%
+  \hrule height .8pt
+  \end{minipage}\par\addvspace{7pt}}
+
+\newcommand{\sourceid}[2]{\href{#1}{\textenglish{\texttt{#2}}}}
+\renewcommand{\bibsection}{\section*{Литература}}
+\renewcommand{\bibfont}{\normalfont\fontsize{9}{12}\selectfont}
+\setlength{\bibhang}{.6em}
+\setlength{\bibsep}{6pt plus 1pt minus 1pt}
