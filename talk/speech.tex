@@ -1,48 +1,47 @@
 % !TeX program = xelatex
-\documentclass[12pt,a4paper]{article}
-\usepackage[a4paper,top=19mm,bottom=21mm,left=22mm,right=22mm,footskip=11mm]{geometry}
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=13mm,bottom=17mm,left=17mm,right=17mm,footskip=9mm]{geometry}
 \usepackage{fontspec,polyglossia}
 \setdefaultlanguage{russian}
 \setotherlanguage{english}
 \setmainfont{Liberation Serif}
 \setsansfont{Liberation Sans}
-\usepackage{amsmath,unicode-math,xcolor}
+\usepackage{amsmath,unicode-math,xcolor,fancyhdr}
 \setmathfont{Latin Modern Math}
 \input{common}
 \usepackage[unicode,colorlinks=true,linkcolor=ocean,pdfauthor={Михаил Ходырев, Андрей Коротченко},
  pdftitle={Тензорный слайдинг второго порядка. Текст совместного выступления}]{hyperref}
-\setlength{\parindent}{0pt}
-\raggedbottom
-\raggedright
-\newcommand{\pagehead}[2]{%
- \ifnum#1>1\newpage\fi
- {\sffamily\small\color{quiet}\jointtitle\hfill ФПМИ МФТИ \enspace 2026\par}
- \vspace{2mm}{\color{grid}\hrule height .6pt}\vspace{4mm}
- {\sffamily\LARGE\color{navy}\bfseries\speaker{#1}\hfill
-    \entry{start}{#1}–\entry{stop}{#2}\par}
- \ifnum#1=1
-   \vspace{2mm}
-   {\sffamily\small План на 16 минут. Слайды 1–8 ведёт Михаил Ходырев,
-   9–16 — Андрей Коротченко. Слайд 17 оставлен для вопросов.
-   Подсказки и \textcolor{ocean}{ссылки на источники} вслух не читаются.
-   Пояснения в скобках можно пропустить. Время на них учтено.\par}
- \fi}
 \newcommand{\litlink}[2]{\href{#1}{\textcolor{ocean}{#2}}}
 \newcommand{\kgpaper}[2]{\litlink{https://arxiv.org/pdf/2205.09647\#page=#1}{#2}}
 \newcommand{\kgdpaper}[2]{\litlink{https://arxiv.org/pdf/2002.01004\#page=#1}{#2}}
 \newcommand{\mspaper}[2]{\litlink{https://bpb-us-w2.wpmucdn.com/sites.gatech.edu/dist/0/1467/files/2021/02/prox-accel7.pdf\#page=#1}{#2}}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\noteformat}{\sffamily\fontsize{9.1}{11.2}\selectfont\color{quiet}}
+\fancyfoot[L]{\noteformat \speaker{1} \enspace / \enspace \speaker{9}}
+\fancyfoot[R]{\noteformat \jointtitle\qquad\textbf{\thepage\, /\, 4}}
+\raggedright
+\newcommand{\pagehead}[2]{%
+ \ifnum#1>1\par\newpage\fi
+ {\sffamily\color{navy}\fontsize{15}{18}\selectfont\bfseries\speaker{#1}\hfill
+   {\fontsize{11}{14}\selectfont Слайды #1–#2\qquad\entry{start}{#1}–\entry{stop}{#2}}\par}
+ \vspace{1.5mm}{\color{navy}\hrule height .7pt}
+ \ifnum#1=1\vspace{1.2mm}{\noteformat
+ Серым даны подсказки к слайдам. \textcolor{ocean}{Ссылки на статьи} открываются по щелчку.\par}\fi}
 \newcommand{\cue}[2]{%
- \vspace{6mm}
+ \par\vskip 2.4mm plus 1fil
  \pdfbookmark[1]{#1. \entry{heading}{#1}}{n#1}%
- {\sffamily\bfseries\color{navy}\fontsize{13.6}{16.5}\selectfont#1.\enspace\entry{heading}{#1}\hfill \timing{#1}\par}
- \vspace{1.6mm}
- {\small\sffamily\color{quiet}#2\par}\vspace{1.5mm}}
-\newcommand{\say}[1]{{\fontsize{15}{19.3}\selectfont #1\par\smallskip}}
-\newcommand{\analogy}[1]{%
- \par\nobreak\smallskip
- {\leftskip=1em\rightskip=0pt plus 1fil\color{ocean}\itshape
-  \fontsize{14.4}{18}\selectfont (#1)\par}%
- \nobreak\smallskip}
+ {\sffamily\bfseries\color{navy}\fontsize{12}{14.3}\selectfont
+  #1.\enspace\entry{heading}{#1}\hfill{\color{ocean}\fontsize{10}{12}\selectfont\timing{#1}}\par}
+ \nobreak\vspace{.65mm}{\noteformat #2\par}\nobreak\vspace{.6mm}}
+\newcommand{\say}[1]{\par\vspace{.75mm}{\fontsize{11.6}{14.1}\selectfont #1\par}}
+\newcommand{\analogy}[1]{\par\nobreak\vspace{.6mm}{\fontsize{11.2}{13.8}\selectfont\itshape\color{ocean}(#1)\par}}
+\newcommand{\reserve}[1]{\par\vskip 2mm plus .5fil
+ {\color{grid}\hrule height .6pt}\vspace{1mm}
+ \pdfbookmark[1]{17. Сопоставление с близкими работами}{n17}%
+ {\noteformat\textcolor{navy}{\textbf{Слайд 17. Если спросят о вкладе авторов.}}\enspace #1\par}}
 \begin{document}
 \input{lines}
 \end{document}

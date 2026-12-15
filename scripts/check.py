@@ -67,7 +67,13 @@ def word_count(text):
 require(len(slides) - 1 == len(slots) == len(cues) == len(speeches) == 16, "Разошлись слайды и реплики")
 for phrase in ("Сопоставление с близкими работами", "Монтейру", "Двуреченский", "Ковалёв", "Иванова", "Настоящая работа"):
     require(compact(phrase) in slides[-1], f"Слайд сравнения: отсутствует {phrase}. Извлечено: {reading_order[-1]}")
-require(len(speech) == 8, "Текст должен занимать по четыре страницы на докладчика")
+require(len(speech) == 4, "Для каждого докладчика нужны две страницы по четыре слайда")
+for index, page in enumerate(speech):
+    first = 4 * index + 1
+    last_slide = first + 3
+    headline = speakers[index // 2] + f" Слайды {first}–{last_slide}"
+    require(compact(headline) in page, f"Неверная шапка на странице {index + 1} текста")
+require(compact("Слайд 17") in speech[-1], "Нет подсказки к резервному слайду")
 counts, extras, durations, last = [0, 0], [0, 0], [0, 0], 0
 for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots, cues, speeches)):
     require(any(tag == "say" for tag, _ in parts), f"Пропущена речь для слайда {n}")
@@ -77,12 +83,13 @@ for i, ((n, author, start, stop, title, ref), cue, parts) in enumerate(zip(slots
     require(n == cue == str(i + 1) and author == speakers[who], f"Порядок выступления у {n}")
     require(a == last and b > a, f"Пропуск в расписании у {n}")
     last = b
-    page = speech[i // 2]
+    page = speech[i // 4]
     for phrase in (author, title):
         require(compact(phrase) in slides[i] and compact(phrase) in page, f"Подпись {n}: {phrase}. Извлечено: {reading_order[i]}")
     if i:
         require(compact(ref) in slides[i], f"Проверьте ссылку слайда {n} на статью")
-    require(compact(text) in page and compact(start + stop) in page, f"Реплика или время {n}")
+    require(compact(text) in page and compact(title + start + stop) in page,
+            f"Реплика или время на слайде {n}")
     count = word_count(text)
     extra = sum(word_count(phrase) for tag, phrase in parts if tag == "analogy")
     require(count * 60 / 100 + 5 <= b - a, f"Мало времени на слайд {n} при 100 словах в минуту и паузе 5 с")
